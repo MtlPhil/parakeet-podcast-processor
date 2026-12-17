@@ -391,6 +391,36 @@ class TestProblemsAreRecorded:
         assert dl.download_episode("http://x/a.mp3", "a") == "a.wav"
         assert seen["headers"]["User-Agent"].startswith("Mozilla/5.0")
 
+    def test_ffmpeg_output_that_is_not_utf8_is_not_an_error(
+        self, tmp_path, monkeypatch
+    ):
+        """ffmpeg cuts long show notes mid-character when it prints them."""
+        import sys
+
+        from p3 import downloader
+
+        real_run = downloader.subprocess.run
+
+        def ffmpeg(cmd, **kwargs):
+            script = (
+                "import sys; open(sys.argv[1], 'wb').write(b'audio'); "
+                "sys.stderr.buffer.write(b'subscribe\\xe2\\n  : more')"
+            )
+            return real_run([sys.executable, "-c", script, cmd[-1]], **kwargs)
+
+        monkeypatch.setattr(downloader.subprocess, "run", ffmpeg)
+        dl = downloader.PodcastDownloader(db=MagicMock(), data_dir=str(tmp_path))
+
+        for convert in (
+            lambda: dl._normalize("in.mp3", "a"),
+            lambda: dl._fallback_conversion("in.mp3", dl.audio_dir / "b.wav"),
+        ):
+            path = convert()
+            assert path is not None
+            with open(path, "rb") as f:
+                assert f.read() == b"audio"
+        assert not list(dl.audio_dir.glob("*.partial"))
+
     def test_deleted_episodes_are_skipped_not_problems(self, tmp_path, monkeypatch):
         import feedparser
 

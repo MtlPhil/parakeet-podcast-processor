@@ -79,6 +79,15 @@ def _audio_url(entry) -> Optional[str]:
     return None
 
 
+def _run_ffmpeg(cmd: List[str]) -> subprocess.CompletedProcess:
+    """Run ffmpeg and capture its output. It prints the file's tags and cuts a
+    long line at a byte count, sometimes inside a character, so its output is
+    not always valid UTF-8: bad bytes are replaced, never an error."""
+    return subprocess.run(
+        cmd, capture_output=True, text=True, encoding="utf-8", errors="replace"
+    )
+
+
 def _safe_filename(title: str, max_length: int = 50) -> str:
     """Generate a filesystem-safe filename from a title.
 
@@ -401,7 +410,7 @@ class PodcastDownloader:
             str(staging_path),
         ]
 
-        result = subprocess.run(cmd, capture_output=True, text=True)
+        result = _run_ffmpeg(cmd)
         if result.returncode != 0:
             logger.warning("FFmpeg normalization failed: %s", result.stderr)
             return self._fallback_conversion(input_path, output_path)
@@ -429,7 +438,7 @@ class PodcastDownloader:
                 ),  # explicit muxer: the .partial suffix hides it
                 str(staging_path),
             ]
-            result = subprocess.run(cmd, capture_output=True, text=True)
+            result = _run_ffmpeg(cmd)
 
             if result.returncode == 0:
                 os.replace(staging_path, output_path)
