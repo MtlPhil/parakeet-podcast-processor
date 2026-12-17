@@ -253,12 +253,33 @@ def without_cold_open(chunks: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 # both: they don't count against each other.
 _COPY_SHARE = 0.6
 _COPY_MAX_EPISODES = 3
+# An episode with at least this share of its words in repeated passages is
+# made of clips from the others (a season finale, a "best of"), not of ads.
+_CLIPS_SHARE = 0.8
 
 
 def repeated_passages(passages: Sequence[Tuple[int, int, str]]) -> Set[int]:
     """The ids of the passages, given as (id, episode id, text) for the
     transcripts of one show, that are mostly said again in another of its
-    episodes."""
+    episodes. An episode made of clips (``_CLIPS_SHARE``) is left out of the
+    comparison: none of its passages is repeated, and the originals don't
+    become repeated because it plays them again."""
+    repeated = _said_elsewhere(passages)
+    words: Counter = Counter()
+    repeated_words: Counter = Counter()
+    for pid, episode, text in passages:
+        count = len(tokenize(text))
+        words[episode] += count
+        if pid in repeated:
+            repeated_words[episode] += count
+    clips = {e for e, n in repeated_words.items() if n >= _CLIPS_SHARE * words[e]}
+    if not clips:
+        return repeated
+    return _said_elsewhere([p for p in passages if p[1] not in clips])
+
+
+def _said_elsewhere(passages: Sequence[Tuple[int, int, str]]) -> Set[int]:
+    """``repeated_passages`` with every episode compared."""
     shingles = {pid: _shingles(text) for pid, _, text in passages}
     episode_runs: Dict[int, set] = defaultdict(set)
     for pid, episode, _ in passages:

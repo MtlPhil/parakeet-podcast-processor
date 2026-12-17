@@ -1460,6 +1460,39 @@ def test_a_passage_said_again_in_another_episode_is_repeated():
     assert repeated_passages([(1, 10, _AD)]) == set()
 
 
+def test_an_episode_made_of_clips_is_not_repeated_nor_are_the_originals():
+    from p3.chunker import repeated_passages
+
+    talks = {
+        10: [
+            "The bank raised interest rates again, the governor said in Ottawa.",
+            "Mortgage holders in Toronto will pay more on renewal this year.",
+        ],
+        11: [
+            "Phones got better cameras and a longer battery life this fall.",
+            "The folding screen still creases after a few months in a pocket.",
+        ],
+        12: [
+            "Clover fixes nitrogen and keeps the topsoil from washing away.",
+            "She stopped tilling in the nineties and her yields went up since.",
+        ],
+        # A fourth, so that the ad alone doesn't make them look like copies.
+        13: [
+            "A new concert hall opens downtown next spring with a thousand seats.",
+            "Streaming royalties still pay most artists less than a cent a play.",
+        ],
+    }
+    passages = []
+    for episode, lines in talks.items():
+        for line in [*lines, _AD]:
+            passages.append((len(passages) + 1, episode, line))
+    ads = {3, 6, 9, 12}
+    assert repeated_passages(passages) == ads
+    # The season finale plays a clip of each episode again.
+    finale = [(20 + e, 14, lines[0]) for e, lines in talks.items()]
+    assert repeated_passages(passages + finale) == ads
+
+
 _TALK = {
     1: [
         "Bank rates went up again in Canada.",
