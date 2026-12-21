@@ -161,7 +161,7 @@ export const exportPodcastTranscripts = (podcastId) =>
 // Summaries
 export const getSummary = (episodeId) =>
   request(`/episodes/${episodeId}/summary`);
-export const getSummaries = () => request('/summaries');
+export const getSummaries = (limit) => request(`/summaries${limit ? `?limit=${limit}` : ''}`);
 
 // Jobs
 export const getJobs = (activeOnly = false) =>

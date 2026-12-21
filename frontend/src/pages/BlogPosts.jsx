@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   getBlogs, getBlog, createBlog,
   getLinkedInPosts, getLinkedInPost, createLinkedInPost,
@@ -9,6 +10,12 @@ import JobProgress from '../components/JobProgress';
 import ProviderSelect from '../components/ProviderSelect';
 import LanguageToggle from '../components/LanguageToggle';
 import { languageOf, useMe } from '../hooks/useMe';
+import { useLanguagePick } from '../hooks/useLanguagePick';
+import { Tabs, TabPanel } from '../components/Tabs';
+import PostText from '../components/PostText';
+import { LoadError } from '../components/PageState';
+
+const KINDS = { linkedin: 'LinkedIn post', blog: 'Blog post' };
 
 // What identifies a post: its file name without ".md". Two posts on the same
 // episode or topic share their slug, so the slug alone would open the newest.
@@ -16,29 +23,109 @@ const postName = (post) => post.filename.replace(/\.md$/, '');
 
 // A post's text in the chosen language, with a note when a post made
 // before French versions existed has only English.
-function PostBody({ post, language, onLanguage }) {
+function PostBody({ kind, post, language, onLanguage }) {
   const french = language === 'fr' && post.content_fr;
   return (
     <>
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <LanguageToggle value={language} onChange={onLanguage} />
         {language === 'fr' && !post.content_fr && (
-          <span className="text-xs text-gray-500">Aucune version française pour ce billet.</span>
+          <span className="text-xs text-gray-600">Aucune version française pour ce billet.</span>
         )}
       </div>
-      <div className="prose prose-sm max-w-none text-gray-700 whitespace-pre-wrap">
-        {french ? post.content_fr : post.content}
-      </div>
+      <PostText kind={kind} text={french ? post.content_fr : post.content} />
     </>
   );
 }
 
+// One post, at its own address (/blogs/<kind>/<name>), so a reload or the
+// back button keeps it and other pages can link to it.
+function PostView({ kind, name }) {
+  const { me } = useMe();
+  const [picked, pick] = useLanguagePick();
+  const [post, setPost] = useState(null);
+  const [error, setError] = useState(null);
+  const load = useCallback(
+    () =>
+      (kind === 'blog' ? getBlog(name) : getLinkedInPost(name))
+        .then((p) => {
+          setError(null);
+          setPost(p);
+        })
+        .catch((e) => setError(e.message)),
+    [kind, name]
+  );
+  useEffect(() => { load(); }, [load]);
+
+  const back = (
+    <Link to={kind === 'blog' ? '/blogs?tab=blog' : '/blogs'} className="inline-block text-sm text-blue-700 hover:underline mb-4">
+      &larr; All posts
+    </Link>
+  );
+  if (error) return <div>{back}<LoadError message={error} onRetry={load} /></div>;
+  if (!post) return <div>{back}<p role="status" className="text-sm text-gray-600">Loading…</p></div>;
+  return (
+    <article>
+      {back}
+      <p className="text-xs font-medium text-gray-600">{KINDS[kind]}</p>
+      <h1 className="text-2xl font-bold text-gray-900 mb-1 max-w-prose">{post.title}</h1>
+      <p className="text-sm text-gray-600 mb-5">
+        {post.date}
+        {post.podcast_title && ` · ${post.podcast_title}`}
+        {post.final_grade && ` · Grade ${post.final_grade}`}
+        {post.final_score && ` (${post.final_score}/100)`}
+      </p>
+      <PostBody kind={kind} post={post} language={languageOf(me, picked)} onLanguage={pick} />
+    </article>
+  );
+}
+
+function PostList({ kind, posts }) {
+  if (posts.length === 0) {
+    return (
+      <p className="text-gray-600 text-sm">
+        {kind === 'blog'
+          ? 'No blog posts yet. Generate New writes one from a day\'s digests on a topic you choose.'
+          : 'No LinkedIn posts yet. Generate New writes one from an episode\'s summary.'}
+      </p>
+    );
+  }
+  return (
+    <ul className="space-y-3">
+      {posts.map((p) => (
+        <li key={p.filename}>
+          <Link
+            to={`/blogs/${kind}/${encodeURIComponent(postName(p))}`}
+            className="block bg-white border rounded-lg p-4 hover:border-gray-400"
+          >
+            <h3 className="font-medium text-gray-900">{p.title}</h3>
+            <p className="text-sm text-gray-600 mt-1">
+              {p.date}
+              {p.podcast_title && ` · ${p.podcast_title}`}
+              {p.final_grade && ` · Grade ${p.final_grade}`}
+              {p.final_score && ` (${p.final_score}/100)`}
+            </p>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function BlogPosts() {
-  const [mode, setMode] = useState('linkedin'); // 'linkedin' (default) or 'blog'
+  const { kind, name } = useParams();
+  if (kind && name) return <PostView kind={kind === 'blog' ? 'blog' : 'linkedin'} name={name} />;
+  return <PostIndex />;
+}
+
+function PostIndex() {
+  // In the address, so a reload or the back button keeps the tab.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const mode = searchParams.get('tab') === 'blog' ? 'blog' : 'linkedin';
+  const setMode = (value) => setSearchParams(value === 'blog' ? { tab: 'blog' } : {}, { replace: true });
 
   // LinkedIn state
   const [linkedinPosts, setLinkedinPosts] = useState([]);
-  const [selectedLinkedin, setSelectedLinkedin] = useState(null);
   const [episodes, setEpisodes] = useState([]);
   const [podcastId, setPodcastId] = useState('');
   const [episodeId, setEpisodeId] = useState('');
@@ -46,15 +133,11 @@ export default function BlogPosts() {
 
   // Blog (theme-based) state
   const [blogs, setBlogs] = useState([]);
-  const [selectedBlog, setSelectedBlog] = useState(null);
   const [topic, setTopic] = useState('');
   const [date, setDate] = useState('');
   const [blogProvider, setBlogProvider] = useState('');
 
   const [showForm, setShowForm] = useState(false);
-  const [pickedLanguage, setPickedLanguage] = useState(null);
-  const { me } = useMe();
-  const language = languageOf(me, pickedLanguage);
   const [error, setError] = useState(null);
   const { job, isPolling, startPolling } = useJobPoller();
 
@@ -99,22 +182,6 @@ export default function BlogPosts() {
     setEpisodeId('');
   };
 
-  const handleViewLinkedin = async (name) => {
-    try {
-      setSelectedLinkedin(await getLinkedInPost(name));
-    } catch (e) {
-      setError(e.message);
-    }
-  };
-
-  const handleViewBlog = async (name) => {
-    try {
-      setSelectedBlog(await getBlog(name));
-    } catch (e) {
-      setError(e.message);
-    }
-  };
-
   const handleCreateLinkedin = async (e) => {
     e.preventDefault();
     try {
@@ -145,87 +212,39 @@ export default function BlogPosts() {
     }
   };
 
-  if (selectedLinkedin) {
-    return (
-      <div>
-        <button
-          onClick={() => setSelectedLinkedin(null)}
-          className="text-sm text-blue-600 hover:underline mb-4"
-        >
-          &larr; Back to list
-        </button>
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">{selectedLinkedin.title}</h1>
-        <p className="text-sm text-gray-500 mb-4">
-          {selectedLinkedin.date}
-          {selectedLinkedin.podcast_title && ` · ${selectedLinkedin.podcast_title}`}
-        </p>
-        <PostBody post={selectedLinkedin} language={language} onLanguage={setPickedLanguage} />
-      </div>
-    );
-  }
-
-  if (selectedBlog) {
-    return (
-      <div>
-        <button
-          onClick={() => setSelectedBlog(null)}
-          className="text-sm text-blue-600 hover:underline mb-4"
-        >
-          &larr; Back to list
-        </button>
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">{selectedBlog.title}</h1>
-        <p className="text-sm text-gray-500 mb-4">
-          {selectedBlog.date}
-          {selectedBlog.final_grade && ` · Grade: ${selectedBlog.final_grade}`}
-          {selectedBlog.final_score && ` (${selectedBlog.final_score}/100)`}
-        </p>
-        <PostBody post={selectedBlog} language={language} onLanguage={setPickedLanguage} />
-      </div>
-    );
-  }
-
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Content</h1>
+        <h1 className="text-2xl font-bold text-gray-900">Posts</h1>
         <button
           onClick={() => setShowForm(!showForm)}
+          aria-expanded={showForm}
           className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700"
         >
-          + Generate New
+          Generate New
         </button>
       </div>
 
-      <div className="flex gap-1 mb-6 border-b">
-        <button
-          onClick={() => setMode('linkedin')}
-          className={`px-4 py-2 text-sm font-medium border-b-2 ${
-            mode === 'linkedin'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          LinkedIn Posts
-        </button>
-        <button
-          onClick={() => setMode('blog')}
-          className={`px-4 py-2 text-sm font-medium border-b-2 ${
-            mode === 'blog'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          Blog Posts (theme-based)
-        </button>
-      </div>
+      <Tabs
+        idPrefix="posts"
+        label="Kind of post"
+        value={mode}
+        onChange={setMode}
+        className="mb-6"
+        tabs={[
+          { id: 'linkedin', label: 'LinkedIn posts' },
+          { id: 'blog', label: 'Blog posts' },
+        ]}
+      />
 
-      {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
+      {error && <p role="alert" className="text-red-700 text-sm mb-4">{error}</p>}
 
       {showForm && mode === 'linkedin' && (
         <form onSubmit={handleCreateLinkedin} className="bg-white border rounded-lg p-4 mb-6 space-y-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Podcast *</label>
+            <label htmlFor="li-podcast" className="block text-sm font-medium text-gray-700 mb-1">Podcast</label>
             <select
+              id="li-podcast"
               value={podcastId}
               onChange={(e) => handlePodcastChange(e.target.value)}
               required
@@ -238,8 +257,9 @@ export default function BlogPosts() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Episode *</label>
+            <label htmlFor="li-episode" className="block text-sm font-medium text-gray-700 mb-1">Episode</label>
             <select
+              id="li-episode"
               value={episodeId}
               onChange={(e) => setEpisodeId(e.target.value)}
               required
@@ -255,21 +275,21 @@ export default function BlogPosts() {
                 </option>
               ))}
             </select>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-gray-600 mt-1">
               Generates one post in English and one in Quebec French, based on this episode&apos;s
               summary and written in your tone (Settings).
             </p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Model</label>
-            <ProviderSelect value={linkedinProvider} onChange={setLinkedinProvider} className="w-full" />
+            <label htmlFor="li-model" className="block text-sm font-medium text-gray-700 mb-1">Model</label>
+            <ProviderSelect id="li-model" value={linkedinProvider} onChange={setLinkedinProvider} className="w-full" />
           </div>
           <button
             type="submit"
             disabled={isPolling || !episodeId}
-            className="px-4 py-2 bg-purple-600 text-white text-sm rounded-lg hover:bg-purple-700 disabled:opacity-50"
+            className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
           >
-            {isPolling ? 'Generating...' : 'Generate LinkedIn Post'}
+            {isPolling ? 'Generating…' : 'Generate LinkedIn post'}
           </button>
         </form>
       )}
@@ -277,8 +297,9 @@ export default function BlogPosts() {
       {showForm && mode === 'blog' && (
         <form onSubmit={handleCreateBlog} className="bg-white border rounded-lg p-4 mb-6 space-y-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Topic *</label>
+            <label htmlFor="blog-topic" className="block text-sm font-medium text-gray-700 mb-1">Topic</label>
             <input
+              id="blog-topic"
               type="text"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
@@ -288,10 +309,11 @@ export default function BlogPosts() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Source Date (YYYY-MM-DD, defaults to today)
+            <label htmlFor="blog-date" className="block text-sm font-medium text-gray-700 mb-1">
+              Digests from (defaults to today)
             </label>
             <input
+              id="blog-date"
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
@@ -299,65 +321,24 @@ export default function BlogPosts() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Model</label>
-            <ProviderSelect value={blogProvider} onChange={setBlogProvider} className="w-full" />
+            <label htmlFor="blog-model" className="block text-sm font-medium text-gray-700 mb-1">Model</label>
+            <ProviderSelect id="blog-model" value={blogProvider} onChange={setBlogProvider} className="w-full" />
           </div>
           <button
             type="submit"
             disabled={isPolling}
-            className="px-4 py-2 bg-purple-600 text-white text-sm rounded-lg hover:bg-purple-700 disabled:opacity-50"
+            className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
           >
-            {isPolling ? 'Generating...' : 'Generate Blog Post'}
+            {isPolling ? 'Generating…' : 'Generate blog post'}
           </button>
         </form>
       )}
 
       {job && <div className="mb-6"><JobProgress job={job} /></div>}
 
-      {mode === 'linkedin' && (
-        linkedinPosts.length === 0 ? (
-          <p className="text-gray-500 text-sm">No LinkedIn posts yet.</p>
-        ) : (
-          <div className="space-y-3">
-            {linkedinPosts.map((p) => (
-              <div
-                key={p.filename}
-                className="bg-white border rounded-lg p-4 hover:bg-gray-50 cursor-pointer"
-                onClick={() => handleViewLinkedin(postName(p))}
-              >
-                <h3 className="font-medium text-gray-900">{p.title}</h3>
-                <p className="text-sm text-gray-500 mt-1">
-                  {p.date}
-                  {p.podcast_title && ` · ${p.podcast_title}`}
-                </p>
-              </div>
-            ))}
-          </div>
-        )
-      )}
-
-      {mode === 'blog' && (
-        blogs.length === 0 ? (
-          <p className="text-gray-500 text-sm">No blog posts yet.</p>
-        ) : (
-          <div className="space-y-3">
-            {blogs.map((b) => (
-              <div
-                key={b.filename}
-                className="bg-white border rounded-lg p-4 hover:bg-gray-50 cursor-pointer"
-                onClick={() => handleViewBlog(postName(b))}
-              >
-                <h3 className="font-medium text-gray-900">{b.title}</h3>
-                <p className="text-sm text-gray-500 mt-1">
-                  {b.date}
-                  {b.final_grade && ` · Grade: ${b.final_grade}`}
-                  {b.final_score && ` (${b.final_score}/100)`}
-                </p>
-              </div>
-            ))}
-          </div>
-        )
-      )}
+      <TabPanel idPrefix="posts" value={mode}>
+        <PostList kind={mode} posts={mode === 'blog' ? blogs : linkedinPosts} />
+      </TabPanel>
     </div>
   );
 }

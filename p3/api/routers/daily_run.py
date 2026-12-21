@@ -66,4 +66,25 @@ def get_last_daily_run(username: str = Depends(current_username)):
             if j["status"] == "failed" or j["error"]
         ],
         "export_message": export_message,
+        "episodes": _processed_episodes(jobs),
     }
+
+
+def _processed_episodes(jobs: list[dict]) -> list[dict]:
+    """The episodes the run's pipeline jobs finished, in the run's order."""
+    seen: dict[int, dict] = {}
+    for j in jobs:
+        if (
+            j["job_type"] == "full_pipeline"
+            and j["status"] == "completed"
+            and j["episode_id"] is not None
+        ):
+            seen.setdefault(
+                j["episode_id"],
+                {
+                    "id": j["episode_id"],
+                    "title": j["episode_title"],
+                    "podcast_title": j["podcast_title"],
+                },
+            )
+    return list(seen.values())

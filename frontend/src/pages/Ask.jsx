@@ -14,6 +14,7 @@ import {
 } from '../api/client';
 import MarkdownText from '../components/MarkdownText';
 import { useMe } from '../hooks/useMe';
+import { plainText } from '../plainText';
 
 const formatTime = (seconds) => {
   if (seconds == null) return '';
@@ -107,7 +108,7 @@ function Citation({ source, weak, flagged, onFlag }) {
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-label={`Source ${source.n}: ${sourceLine(source)}`}
-        className={`align-super text-[10px] font-semibold rounded px-1 mx-0.5 ${tone}`}
+        className={`relative align-super text-[11px] leading-none font-semibold rounded px-1.5 py-0.5 mx-0.5 after:absolute after:-inset-1.5 after:content-[''] ${tone}`}
       >
         {source.n}
       </button>
@@ -127,7 +128,7 @@ function Citation({ source, weak, flagged, onFlag }) {
             <button
               type="button"
               onClick={() => onFlag(source.n, !flagged)}
-              className={`mt-2 ${flagged ? 'text-red-700 font-semibold' : 'text-gray-500 hover:text-gray-800'}`}
+              className={`mt-2 py-1 ${flagged ? 'text-red-700 font-semibold' : 'text-gray-600 hover:text-gray-900'}`}
             >
               {flagged ? 'Flagged: doesn\'t support this (undo)' : 'Doesn\'t support this sentence'}
             </button>
@@ -219,34 +220,47 @@ function AnswerText({ text, sources, webSources, weak, flagged, onFlag }) {
   );
 }
 
+// A summary passage as a reader should see it: older digests kept the
+// model's opening line ("Here's a summary...") and its Markdown marks.
+const passageText = (source) =>
+  AI_WRITTEN.has(source.kind)
+    ? plainText(source.text.replace(/^\s*here(?:'s| is)\b[^\n]*:\s*/i, ''))
+    : source.text;
+
+// One source, on one line; its passage opens on demand, so a long answer's
+// sources don't bury the answer.
 function SourceCard({ source }) {
   const [open, setOpen] = useState(false);
-  const long = source.text.length > 280;
   return (
-    <li className={`border rounded-lg p-3 ${source.cited ? 'border-blue-200 bg-blue-50/40' : 'border-gray-200'}`}>
-      <div className="flex items-start gap-2">
-        <span className="text-xs font-semibold text-blue-700 bg-blue-100 rounded px-1.5 py-0.5 shrink-0">
+    <li className="py-2">
+      <div className="flex items-baseline gap-2">
+        <span className="text-xs font-semibold text-blue-800 bg-blue-100 rounded px-1.5 py-0.5 shrink-0 tabular-nums">
           {source.n}
         </span>
-        <div className="min-w-0">
-          <Link to={sourceLink(source)} className="text-xs font-medium text-blue-700 hover:underline break-words">
+        <div className="min-w-0 flex-1">
+          <Link to={sourceLink(source)} className="text-sm text-blue-700 hover:underline break-words">
             {sourceLine(source)}
           </Link>
           {AI_WRITTEN.has(source.kind) && (
             <span
-              className="ml-2 text-[10px] uppercase tracking-wide text-amber-800 bg-amber-50 border border-amber-200 rounded px-1"
+              className="ml-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded px-1"
               title="Written by the summarizing model from the transcript, not said in the episode. Check the transcript before quoting it."
             >
               AI summary
             </span>
           )}
-          <p className="text-xs text-gray-600 mt-1 whitespace-pre-line break-words">
-            {open || !long ? source.text : `${source.text.slice(0, 280)}…`}
-          </p>
-          {long && (
-            <button onClick={() => setOpen(!open)} className="text-xs text-gray-500 hover:text-gray-700 mt-1">
-              {open ? 'Show less' : 'Show the whole passage'}
-            </button>
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            className="ml-2 text-xs text-gray-600 hover:text-gray-900 py-1"
+          >
+            {open ? 'Hide passage' : 'Passage'}
+          </button>
+          {open && (
+            <p className="text-sm text-gray-700 mt-1 whitespace-pre-line break-words max-w-prose">
+              {passageText(source)}
+            </p>
           )}
         </div>
       </div>
@@ -260,7 +274,7 @@ function WebSources({ sources, mode }) {
   if (!shown.length) return null;
   return (
     <div className="mt-4">
-      <h3 className="text-xs font-semibold text-emerald-800 uppercase tracking-wide mb-2">From the web</h3>
+      <h3 className="text-sm font-semibold text-emerald-900 mb-2">From the web</h3>
       <ul className="space-y-2">
         {shown.map((s) => (
           <li key={s.n} className="border border-emerald-200 bg-emerald-50/40 rounded-lg p-3 flex gap-2">
@@ -293,21 +307,21 @@ function Sources({ sources, mode }) {
     <div className="mt-4">
       {cited.length > 0 && (
         <>
-          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+          <h3 className="text-sm font-semibold text-gray-900 mb-1">
             {mode === 'answer' ? 'Sources' : 'Passages found'}
           </h3>
-          <ul className="space-y-2">
+          <ul className="divide-y border-y">
             {cited.map((s) => <SourceCard key={s.chunk_id} source={s} />)}
           </ul>
         </>
       )}
       {others.length > 0 && (
         <div className="mt-2">
-          <button onClick={() => setShowOthers(!showOthers)} className="text-xs text-gray-500 hover:text-gray-700">
+          <button onClick={() => setShowOthers(!showOthers)} aria-expanded={showOthers} className="text-xs text-gray-600 hover:text-gray-900 py-1">
             {showOthers ? 'Hide' : 'Show'} {others.length} {othersLabel}{others.length === 1 ? '' : 's'}
           </button>
           {showOthers && (
-            <ul className="space-y-2 mt-2">
+            <ul className="divide-y border-y mt-1">
               {others.map((s) => <SourceCard key={s.chunk_id} source={s} />)}
             </ul>
           )}
@@ -382,11 +396,11 @@ function MentionList({ mentions }) {
             <Link to={`/episodes/${e.episode_id}`} className="hover:underline">
               {e.date || 'undated'} · {e.podcast_title}: {e.episode_title}
             </Link>{' '}
-            <span className="text-gray-400">({e.passages})</span>
+            <span className="text-gray-500">({e.passages})</span>
           </li>
         ))}
       </ul>
-      {mentions.episodes > shown && <p className="mt-1 text-gray-400">and {mentions.episodes - shown} more</p>}
+      {mentions.episodes > shown && <p className="mt-1 text-gray-500">and {mentions.episodes - shown} more</p>}
       <RelatedList related={mentions.related} />
     </details>
   );
@@ -520,7 +534,7 @@ function Pending({ stage, tool, sources, startedAt }) {
   const seconds = Math.round((now - (startedAt || now)) / 1000);
   return (
     <div className="bg-white border rounded-xl p-4">
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-gray-600" role="status">
         <span className="animate-pulse">{stageLabel(stage, tool)}</span>{' '}
         <span className="tabular-nums">{seconds} s</span>
       </p>
@@ -599,7 +613,8 @@ export default function Ask() {
     }
   };
   const activeFilters = Boolean(filters.podcast || filters.after || filters.before);
-  const bottomRef = useRef(null);
+  const lastRef = useRef(null);
+  const inputRef = useRef(null);
   const abortRef = useRef(null);
 
   const loadThreads = useCallback(() => getAskThreads().then(setThreads).catch(() => {}), []);
@@ -641,9 +656,11 @@ export default function Ask() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [threadId, reload]);
 
+  // To the start of the latest message, so a long answer opens at its
+  // first line rather than at the end of its sources.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: 'end' });
-  }, [messages.length, stage]);
+    lastRef.current?.scrollIntoView({ block: 'start' });
+  }, [messages.length]);
 
   const submit = async (e, text) => {
     e?.preventDefault();
@@ -741,7 +758,8 @@ export default function Ask() {
     }
   };
 
-  const removeThread = async (id) => {
+  const removeThread = async (id, title) => {
+    if (!window.confirm(`Delete the conversation "${title}"? This can't be undone.`)) return;
     await deleteAskThread(id).catch((e) => setError(e.message));
     if (id === threadId) setParams({});
     loadThreads();
@@ -770,7 +788,7 @@ export default function Ask() {
           >
             New question
           </button>
-          <button onClick={() => setShowThreads(!showThreads)} className="lg:hidden text-sm text-gray-600">
+          <button onClick={() => setShowThreads(!showThreads)} aria-expanded={showThreads} className="lg:hidden text-sm text-gray-700 py-1.5">
             {showThreads ? 'Hide' : 'Past'} conversations ({threads.length})
           </button>
         </div>
@@ -780,17 +798,20 @@ export default function Ask() {
               <button
                 onClick={() => { setParams({ thread: t.id }); setShowThreads(false); }}
                 disabled={busy}
-                className={`flex-1 text-left text-sm truncate px-2 py-1 rounded ${t.id === threadId ? 'bg-gray-200 text-gray-900' : 'text-gray-600 hover:bg-gray-100'}`}
+                aria-current={t.id === threadId ? 'page' : undefined}
+                className={`flex-1 text-left text-sm truncate px-2 py-1.5 rounded ${t.id === threadId ? 'bg-gray-200 text-gray-900' : 'text-gray-700 hover:bg-gray-100'}`}
                 title={t.title}
               >
                 {t.title}
               </button>
               <button
-                onClick={() => removeThread(t.id)}
-                className="text-xs text-gray-400 hover:text-red-600 lg:opacity-0 group-hover:opacity-100"
-                aria-label="Delete conversation"
+                onClick={() => removeThread(t.id, t.title)}
+                className="p-1.5 rounded text-gray-500 hover:text-red-700 hover:bg-red-50 lg:opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                aria-label={`Delete conversation: ${t.title}`}
               >
-                ✕
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+                </svg>
               </button>
             </li>
           ))}
@@ -799,7 +820,7 @@ export default function Ask() {
 
       <section className="flex-1 min-w-0">
         <h1 className="text-2xl font-bold text-gray-900 mb-1">Ask your library</h1>
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-gray-600 mb-4 text-pretty">
           Answers come only from your podcasts. Each claim links to the transcript moment, or the episode summary, it comes from.
         </p>
 
@@ -827,13 +848,13 @@ export default function Ask() {
 
         {messages.length === 0 && (
           <div className="mb-6">
-            <p className="text-sm text-gray-600 mb-2">Try:</p>
+            <p className="text-sm text-gray-700 mb-2">Try one of these (it goes in the box below, to edit or send):</p>
             <div className="flex flex-col gap-2">
               {examples.map((q) => (
                 <button
                   key={q}
-                  onClick={(e) => submit(e, q)}
-                  className="text-left text-sm text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg px-3 py-2"
+                  onClick={() => { setInput(q); inputRef.current?.focus(); }}
+                  className="text-left text-sm text-blue-800 bg-blue-50 hover:bg-blue-100 rounded-lg px-3 py-2"
                 >
                   {q}
                 </button>
@@ -845,13 +866,13 @@ export default function Ask() {
         <div className="space-y-4 mb-4">
           {messages.map((m, i) =>
             m.role === 'user' ? (
-              <div key={i} className="flex justify-end">
+              <div key={i} ref={i === messages.length - 1 ? lastRef : null} className="flex justify-end scroll-mt-20">
                 <p className="bg-gray-900 text-white text-sm rounded-xl px-4 py-2 max-w-[85%] whitespace-pre-line">
                   {m.content}
                 </p>
               </div>
             ) : (
-              <div key={m.id || i}>
+              <div key={m.id || i} ref={i === messages.length - 1 ? lastRef : null} className="scroll-mt-20">
                 {m.streaming && !m.answer ? (
                   <Pending stage={stage} tool={tool} sources={m.sources} startedAt={m.startedAt} />
                 ) : (
@@ -860,12 +881,11 @@ export default function Ask() {
               </div>
             )
           )}
-          <div ref={bottomRef} />
         </div>
 
-        {error && <p className="text-sm text-red-600 mb-3">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-700 mb-3">{error}</p>}
 
-        <form onSubmit={submit} className="sticky bottom-0 bg-gray-50 pt-2 pb-4">
+        <form onSubmit={submit} className="sticky bottom-0 bg-gray-50 pt-2 pb-4 border-t lg:border-t-0">
           <div className="flex items-center gap-2 mb-2 text-xs">
             <button
               type="button"
@@ -923,7 +943,10 @@ export default function Ask() {
             </div>
           )}
           <div className="flex gap-2">
+            <label htmlFor="ask-input" className="sr-only">Your question</label>
             <textarea
+              id="ask-input"
+              ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
