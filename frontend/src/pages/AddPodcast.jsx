@@ -1,3 +1,4 @@
+import { Tabs } from '../components/Tabs';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { addPodcast, bulkAddPodcasts, previewSource } from '../api/client';
@@ -132,20 +133,19 @@ export default function AddPodcast({ embedded = false }) {
       {!embedded && <h1 className="text-2xl font-bold text-gray-900 mb-6">Add Podcast</h1>}
 
       {!preview && !job && (
-        <div className="flex gap-1 mb-4 border-b">
-          {[['single', 'One podcast'], ['discover', 'Discover'], ['bulk', 'Bulk add']].map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => { setMode(value); setError(null); }}
-              className={`px-3 py-2 text-sm -mb-px border-b-2 ${
-                mode === value ? 'border-blue-600 text-blue-700 font-medium' : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <Tabs
+          idPrefix="add"
+          label="How to add"
+          value={mode}
+          onChange={(value) => { setMode(value); setError(null); }}
+          withPanel={false}
+          className="mb-4"
+          tabs={[
+            { id: 'single', label: 'One podcast' },
+            { id: 'discover', label: 'Discover' },
+            { id: 'bulk', label: 'Bulk add' },
+          ]}
+        />
       )}
 
       {mode === 'discover' && !preview && !job && (
@@ -175,13 +175,13 @@ export default function AddPodcast({ embedded = false }) {
               episodes per your settings; podcasts already in the library are skipped.
               {' '}{parseUrls(bulkText).length} URL{parseUrls(bulkText).length === 1 ? '' : 's'} found.
             </p>
-            <label className="inline-block mt-2 text-sm text-blue-600 hover:underline cursor-pointer">
+            <label className="inline-block mt-2 text-sm text-blue-700 hover:underline cursor-pointer rounded focus-within:outline-2 focus-within:outline-blue-600">
               Import an OPML file
-              <input type="file" accept=".opml,.xml,text/xml" onChange={importOpml} className="hidden" />
+              <input type="file" accept=".opml,.xml,text/xml" onChange={importOpml} className="sr-only" />
             </label>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Tags (optional)</label>
+            <p className="block text-sm font-medium text-gray-700 mb-1">Tags (optional)</p>
             <TagInput
               value={category}
               onChange={setCategory}
@@ -204,8 +204,9 @@ export default function AddPodcast({ embedded = false }) {
       {mode === 'single' && !preview && !job && (
         <form onSubmit={handlePreview} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">URL *</label>
+            <label htmlFor="add-url" className="block text-sm font-medium text-gray-700 mb-1">Link</label>
             <input
+              id="add-url"
               type="url"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
@@ -222,8 +223,9 @@ export default function AddPodcast({ embedded = false }) {
             </p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Name (optional)</label>
+            <label htmlFor="add-name" className="block text-sm font-medium text-gray-700 mb-1">Name (optional)</label>
             <input
+              id="add-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -232,7 +234,7 @@ export default function AddPodcast({ embedded = false }) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Tags (optional)</label>
+            <p className="block text-sm font-medium text-gray-700 mb-1">Tags (optional)</p>
             <TagInput
               value={category}
               onChange={setCategory}

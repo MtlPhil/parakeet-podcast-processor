@@ -43,13 +43,14 @@ export function TagInput({ value, onChange, placeholder }) {
             type="button"
             onClick={() => onChange(formatTags(tags.filter((t) => t !== tag)))}
             aria-label={`Remove ${tag}`}
-            className="text-blue-400 hover:text-blue-700"
+            className="text-blue-600 hover:text-blue-800 px-0.5"
           >
             ×
           </button>
         </span>
       ))}
       <input
+        aria-label="Tags"
         type="text"
         value={draft}
         onChange={handleChange}

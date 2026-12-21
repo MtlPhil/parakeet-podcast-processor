@@ -4,15 +4,16 @@ import { getPodcasts, deletePodcast } from '../api/client';
 import SourceBadge from '../components/SourceBadge';
 import { TagChips } from '../components/Tags';
 import { SORTS, sortBy } from '../podcastSort';
+import { Loading, LoadError } from '../components/PageState';
 
 export default function PodcastList() {
-  const [podcasts, setPodcasts] = useState([]);
+  const [podcasts, setPodcasts] = useState(null);
   const [error, setError] = useState(null);
   // In the address, so a reload or the back button keeps them.
   const [searchParams, setSearchParams] = useSearchParams();
   const sort = SORTS[searchParams.get('sort')] ? searchParams.get('sort') : 'name';
   const reversed = searchParams.get('order') === 'reverse';
-  const sorted = [...podcasts].sort(sortBy(sort, reversed));
+  const sorted = [...(podcasts || [])].sort(sortBy(sort, reversed));
   const setSort = (key, reverse) =>
     setSearchParams(
       { ...(key !== 'name' && { sort: key }), ...(reverse && { order: 'reverse' }) },
@@ -26,8 +27,9 @@ export default function PodcastList() {
 
   useEffect(() => { load(); }, [load]);
 
-  const handleDelete = async (id, title) => {
-    if (!confirm(`Delete "${title}" and all its episodes?`)) return;
+  const handleDelete = async (id, title, count) => {
+    const what = count === 1 ? 'its 1 episode, with its transcript and digest' : count ? `its ${count} episodes, with their transcripts and digests` : 'it';
+    if (!confirm(`Delete "${title}"? This removes ${what} from your library.`)) return;
     try {
       await deletePodcast(id);
       load();
@@ -36,7 +38,8 @@ export default function PodcastList() {
     }
   };
 
-  if (error) return <p className="text-red-600">Error: {error}</p>;
+  if (error) return <LoadError message={error} onRetry={() => { setError(null); load(); }} />;
+  if (!podcasts) return <Loading />;
 
   return (
     <div>
@@ -46,15 +49,15 @@ export default function PodcastList() {
           to="/add"
           className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700"
         >
-          + Add Podcast
+          Add Podcast
         </Link>
       </div>
 
       {podcasts.length === 0 ? (
-        <p className="text-gray-500">No podcasts added yet.</p>
+        <p className="text-gray-600">No podcasts yet. Add one from its RSS feed, Apple Podcasts or YouTube link.</p>
       ) : (
         <>
-        <div className="flex items-center gap-2 mb-3 text-xs text-gray-500">
+        <div className="flex items-center gap-2 mb-3 text-xs text-gray-700">
           <span>Sort by</span>
           <div className="inline-flex rounded-lg border overflow-hidden" role="group" aria-label="Sort by">
             {Object.entries(SORTS).map(([key, { label }]) => (
@@ -63,7 +66,7 @@ export default function PodcastList() {
                 type="button"
                 onClick={() => setSort(key, false)}
                 aria-pressed={sort === key}
-                className={`px-2.5 py-1 ${sort === key ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+                className={`px-2.5 py-1.5 ${sort === key ? 'bg-blue-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'}`}
               >
                 {label}
               </button>
@@ -74,34 +77,41 @@ export default function PodcastList() {
             onClick={() => setSort(sort, !reversed)}
             aria-pressed={reversed}
             title="Reverse the order"
-            className="inline-flex items-center gap-1 rounded-lg border bg-white px-2.5 py-1 text-gray-600 hover:bg-gray-50"
+            className="inline-flex items-center gap-1 rounded-lg border bg-white px-2.5 py-1.5 text-gray-700 hover:bg-gray-50"
           >
             <span aria-hidden="true">⇅</span>
             {SORTS[sort].orders[reversed ? 1 : 0]}
           </button>
         </div>
-        <div className="grid gap-4">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
           {sorted.map((p) => (
-            <div key={p.id} className="bg-white rounded-lg border p-4 flex items-center justify-between">
-              <Link to={`/podcasts/${p.id}`} className="flex-1 min-w-0">
-                <h3 className="font-medium text-gray-900 truncate">{p.title}</h3>
-                <p className="text-sm text-gray-500 truncate">{p.rss_url}</p>
-                <div className="flex flex-wrap gap-3 mt-1 text-xs text-gray-400">
+            <li key={p.id} className="bg-white rounded-lg border p-4 flex items-center gap-4">
+              <Link to={`/podcasts/${p.id}`} className="flex-1 min-w-0 rounded">
+                <h2 className="font-medium text-gray-900 truncate">{p.title}</h2>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-gray-600">
                   <SourceBadge type={p.source_type} />
-                  <TagChips value={p.category} className="bg-gray-100 px-2 py-0.5 rounded" />
-                  <span>{p.episode_count ?? 0} episodes</span>
-                  {p.added_at && <span>Added {new Date(p.added_at).toLocaleDateString()}</span>}
+                  <span>{p.episode_count === 1 ? '1 episode' : `${p.episode_count ?? 0} episodes`}</span>
+                  {p.latest_episode_at && (
+                    <span>Latest {new Date(p.latest_episode_at).toLocaleDateString()}</span>
+                  )}
+                  {p.unprocessed_count > 0 && (
+                    <span className="text-amber-800 bg-amber-50 px-2 py-0.5 rounded">
+                      {p.unprocessed_count} not processed
+                    </span>
+                  )}
+                  <TagChips value={p.category} className="bg-gray-100 text-gray-700 px-2 py-0.5 rounded" />
                 </div>
               </Link>
               <button
-                onClick={() => handleDelete(p.id, p.title)}
-                className="ml-4 text-red-500 hover:text-red-700 text-sm"
+                onClick={() => handleDelete(p.id, p.title, p.episode_count)}
+                aria-label={`Delete ${p.title}`}
+                className="shrink-0 px-2 py-1.5 text-sm text-red-700 rounded hover:bg-red-50"
               >
                 Delete
               </button>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
         </>
       )}
     </div>

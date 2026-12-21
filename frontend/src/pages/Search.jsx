@@ -56,10 +56,17 @@ export default function Search() {
 
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Search</h1>
+      <h1 className="text-2xl font-bold text-gray-900 mb-2">Search</h1>
+      <p className="text-sm text-gray-600 mb-4">
+        Finds the exact words in episode titles, summaries and transcripts. To ask a question
+        instead, use <Link to="/ask" className="text-blue-700 hover:underline">Ask</Link>.
+      </p>
 
-      <form onSubmit={submit} className="flex gap-2 mb-6">
+      <form onSubmit={submit} role="search" className="flex gap-2 mb-6">
+        <label htmlFor="search-input" className="sr-only">Words to find</label>
         <input
+          id="search-input"
+          autoFocus={!query}
           type="search"
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -75,10 +82,10 @@ export default function Search() {
         </button>
       </form>
 
-      {loading && <p className="text-sm text-gray-500">Searching...</p>}
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {loading && <p role="status" className="text-sm text-gray-600">Searching…</p>}
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       {results && (
-        <p className="text-sm text-gray-500 mb-4">
+        <p role="status" className="text-sm text-gray-600 mb-4">
           {results.length === 0
             ? `No episodes match "${query}".`
             : `${results.length} episode${results.length === 1 ? '' : 's'} match "${query}".`}
@@ -91,7 +98,7 @@ export default function Search() {
             <Link to={`/episodes/${r.episode_id}`} className="font-medium text-blue-700 hover:underline">
               <Highlight text={r.episode_title} query={query} />
             </Link>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-xs text-gray-600 mt-0.5">
               {r.podcast_title}
               {r.date && <> &middot; {new Date(r.date).toLocaleDateString()}</>}
               {r.segment_count > 0 && (
@@ -100,7 +107,7 @@ export default function Search() {
             </p>
             {r.summary_snippet && (
               <p className="text-sm text-gray-700 mt-2">
-                <span className="text-xs font-medium text-gray-500 mr-1">Summary</span>
+                <span className="text-xs font-medium text-gray-600 mr-1">Summary</span>
                 <Highlight text={r.summary_snippet} query={query} />
               </p>
             )}
@@ -108,9 +115,17 @@ export default function Search() {
               <ul className="mt-2 space-y-1">
                 {r.segments.map((seg, i) => (
                   <li key={i} className="text-sm text-gray-700 flex gap-2">
-                    <span className="text-xs text-gray-400 tabular-nums shrink-0 pt-0.5 w-12">
-                      {formatTime(seg.start)}
-                    </span>
+                    {seg.start != null ? (
+                      <Link
+                        to={`/episodes/${r.episode_id}?t=${Math.floor(seg.start)}`}
+                        className="text-xs text-blue-700 hover:underline tabular-nums shrink-0 pt-0.5 w-12"
+                        aria-label={`Open the transcript at ${formatTime(seg.start)}`}
+                      >
+                        {formatTime(seg.start)}
+                      </Link>
+                    ) : (
+                      <span className="w-12 shrink-0" />
+                    )}
                     <span><Highlight text={seg.text} query={query} /></span>
                   </li>
                 ))}

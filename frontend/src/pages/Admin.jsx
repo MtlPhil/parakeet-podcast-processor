@@ -116,18 +116,31 @@ function AskQuality() {
         </p>
       )}
       <div className="flex flex-wrap gap-3 mb-3">
-        <button onClick={() => run(indexLibrary, 'Indexing queued.')} className="px-4 py-2 border text-sm rounded-lg hover:bg-gray-50">
+        <button
+          onClick={() =>
+            window.confirm(
+              `Index every episode not yet indexed${index ? ` (${index.processed_episodes - index.episodes} of ${index.processed_episodes})` : ''}? It runs on the server's job queue, one episode at a time.`
+            ) && run(indexLibrary, 'Indexing queued.')
+          }
+          className="px-4 py-2 border bg-white text-sm rounded-lg hover:bg-gray-50"
+        >
           Index the library
         </button>
         <button
-          onClick={() => run(() => generateAskQuestions(60), 'Question generation queued; review the file it writes in data/eval/.')}
+          onClick={() =>
+            window.confirm('Write 60 test questions with the summarizing LLM? It runs on the job queue and can take a while.') &&
+            run(() => generateAskQuestions(60), 'Question generation queued; review the file it writes in data/eval/.')
+          }
           title="Writes test questions from random passages with the summarizing LLM. Review them before relying on the scores."
           className="px-4 py-2 border text-sm rounded-lg hover:bg-gray-50"
         >
           Generate test questions
         </button>
         <button
-          onClick={() => run(runAskEval, 'Evaluation queued.')}
+          onClick={() =>
+            window.confirm('Run the retrieval evaluation on the question set? It runs on the job queue.') &&
+            run(runAskEval, 'Evaluation queued.')
+          }
           disabled={!evalInfo?.questions}
           className="px-4 py-2 border text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
         >
@@ -230,12 +243,21 @@ export default function Admin() {
     }
   };
 
-  const changeRole = (username, role) =>
+  const changeRole = (username, role) => {
+    const self = username === me.username;
+    const question =
+      role === 'admin'
+        ? `Make ${username} an admin? Admins can change library-wide settings and manage users.`
+        : self
+          ? 'Remove your own admin role? You lose this page and the library-wide settings at once.'
+          : `Make ${username} a regular user? They lose the Admin page and library-wide settings.`;
+    if (!window.confirm(question)) return;
     run(async () => {
       const updated = await setUserRole(username, role);
       setUsers((prev) => prev.map((u) => (u.username === username ? updated : u)));
-      if (username === me.username) reload();
+      if (self) reload();
     });
+  };
 
   const setPassword = (username) => {
     const password = window.prompt(`New password for ${username} (at least 8 characters):`);
