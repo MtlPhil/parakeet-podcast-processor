@@ -10,7 +10,7 @@ const signOut = async () => {
 
 // Reading and asking first; adding sources and settings after.
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard' },
+  { to: '/', label: 'Today' },
   { to: '/podcasts', label: 'Podcasts' },
   { to: '/search', label: 'Search' },
   { to: '/ask', label: 'Ask' },
@@ -24,9 +24,17 @@ const SETUP_ITEMS = [
 ];
 
 const linkClass = ({ isActive }) =>
-  `block px-4 py-2 text-sm hover:bg-gray-800 hover:text-white transition-colors ${
-    isActive ? 'bg-gray-800 text-white border-l-2 lg:border-l-0 lg:border-r-2 border-blue-400' : ''
+  `block mx-2 px-3 py-2 rounded text-[15px] font-medium transition-colors ${
+    isActive ? 'bg-ink text-cover' : 'text-ink hover:bg-ink/10'
   }`;
+
+function Wordmark({ className = '' }) {
+  return (
+    <p className={`font-display font-extrabold uppercase leading-none tracking-tight text-ink ${className}`}>
+      Parakeet
+    </p>
+  );
+}
 
 const ADMIN_ITEM = { to: '/admin', label: 'Admin' };
 
@@ -60,7 +68,7 @@ export default function Layout() {
   const navLinks = (
     <>
       {renderLinks(NAV_ITEMS)}
-      <div className="my-3 mx-4 border-t border-gray-700" role="separator" />
+      <div className="my-3 mx-5 border-t-2 border-ink" role="separator" />
       {renderLinks(setupItems)}
     </>
   );
@@ -69,23 +77,21 @@ export default function Layout() {
     <div className="lg:flex lg:min-h-screen">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:text-gray-900 focus:px-3 focus:py-2 focus:rounded"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:text-cover focus:px-3 focus:py-2 focus:rounded"
       >
         Skip to content
       </a>
-      {/* Mobile top bar */}
-      <header className="lg:hidden sticky top-0 z-20 flex items-center justify-between bg-gray-900 text-white px-4 py-3">
-        <div>
-          <span className="text-lg font-bold tracking-tight">P3</span>
-          <span className="ml-2 text-xs text-gray-400">Podcast Processor</span>
-        </div>
+      {/* Mobile top bar, with its menu */}
+      <div className="lg:hidden sticky top-0 z-20">
+      <header className="flex items-center justify-between bg-cover text-ink px-4 py-3 border-b-4 border-ink">
+        <Wordmark className="text-2xl" />
         <button
           onClick={() => setOpen((v) => !v)}
           aria-label="Toggle navigation"
           aria-expanded={open}
-          className="p-2 -mr-2"
+          className="p-2 -mr-2 rounded hover:bg-ink/10"
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
             {open ? (
               <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
             ) : (
@@ -97,29 +103,31 @@ export default function Layout() {
 
       {/* Mobile dropdown nav */}
       {open && (
-        <nav aria-label="Main" className="lg:hidden bg-gray-900 text-gray-300 pb-2 border-b border-gray-700">
+        <nav aria-label="Main" className="bg-cover py-2 border-b-4 border-ink">
           {navLinks}
           {authMode === 'local' && (
-            <button onClick={signOut} className="block px-4 py-2 text-sm text-gray-400 hover:text-white">
+            <button onClick={signOut} className="block mx-2 px-3 py-2 text-[15px] text-ink underline">
               Sign out
             </button>
           )}
         </nav>
       )}
+      </div>
 
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex w-56 bg-gray-900 text-gray-300 flex-col shrink-0 sticky top-0 h-screen overflow-y-auto">
-        <div className="px-4 py-5 border-b border-gray-700">
-          <p className="text-lg font-bold text-white tracking-tight">P3</p>
-          <p className="text-xs text-gray-400">Podcast Processor</p>
+      <aside className="hidden lg:flex w-56 bg-cover text-ink flex-col shrink-0 sticky top-0 h-screen overflow-y-auto">
+        <div className="px-5 pt-6 pb-5">
+          <Wordmark className="text-[2rem]" />
+          <p className="mt-1 text-sm text-ink">Notes on your podcasts</p>
+          <div className="mt-4 h-1.5 bg-ink" />
         </div>
-        <nav aria-label="Main" className="flex-1 py-4">{navLinks}</nav>
+        <nav aria-label="Main" className="flex-1 pb-4">{navLinks}</nav>
         {me && (
-          <div className="px-4 py-3 border-t border-gray-700 text-xs text-gray-400">
-            <p className="text-gray-200 truncate">{me.display_name || me.username}</p>
+          <div className="mx-5 py-3 border-t-2 border-ink text-sm text-ink">
+            <p className="font-semibold truncate">{me.display_name || me.username}</p>
             <p>{me.role === 'admin' ? 'Admin' : 'User'}</p>
             {authMode === 'local' && (
-              <button onClick={signOut} className="mt-2 text-gray-400 hover:text-white underline">
+              <button onClick={signOut} className="mt-1 underline">
                 Sign out
               </button>
             )}
@@ -129,7 +137,7 @@ export default function Layout() {
 
       {/* Main content */}
       {/* min-w-0, not overflow-auto: the page scrolls, so sticky children stick. */}
-      <main id="main" tabIndex={-1} className="flex-1 min-w-0 p-4 sm:p-6 focus:outline-none">
+      <main id="main" tabIndex={-1} className="flex-1 min-w-0 px-4 py-6 sm:px-8 sm:py-8 focus:outline-none">
         <Outlet />
       </main>
     </div>

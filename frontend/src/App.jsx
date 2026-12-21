@@ -70,7 +70,7 @@ export default function App() {
       <div className="p-6 text-gray-700">
         <p className="font-medium">Your account was deleted.</p>
         {status.mode === 'local' ? (
-          <a href="/" className="text-sm text-blue-600 underline">Back to sign-in</a>
+          <a href="/" className="text-sm link underline">Back to sign-in</a>
         ) : (
           <p className="text-sm text-gray-500">You can close this tab.</p>
         )}
@@ -79,7 +79,7 @@ export default function App() {
   }
   if (error && !me) {
     return (
-      <p className="p-6 text-red-600">
+      <p className="p-6 text-red-700">
         {error === 'Not signed in'
           ? 'You are not signed in. Open P3 through its sign-in page.'
           : `Error: ${error}`}

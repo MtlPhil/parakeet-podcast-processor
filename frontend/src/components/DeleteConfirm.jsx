@@ -39,17 +39,17 @@ export default function DeleteConfirm({ id, label, onConfirm, onCancel }) {
           className={inputClass}
         />
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-700">{error}</p>}
       <div className="flex flex-wrap gap-3">
         <button
           type="submit"
           disabled={!confirmed || busy}
-          className="px-4 py-2 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700 disabled:opacity-50 font-medium"
+          className="px-4 py-2 bg-red-600 text-white text-sm rounded hover:bg-red-700 disabled:opacity-50 font-medium"
         >
           {busy ? 'Deleting...' : label}
         </button>
         {onCancel && (
-          <button type="button" onClick={onCancel} disabled={busy} className="px-4 py-2 border text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50">
+          <button type="button" onClick={onCancel} disabled={busy} className="px-4 py-2 border text-sm rounded hover:bg-gray-50 disabled:opacity-50">
             Cancel
           </button>
         )}

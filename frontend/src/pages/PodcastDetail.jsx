@@ -20,6 +20,7 @@ import StatusBadge from '../components/StatusBadge';
 import JobProgress from '../components/JobProgress';
 import EpisodePicker from '../components/EpisodePicker';
 import { TagChips, TagInput } from '../components/Tags';
+import { ArrowLeft } from '../components/Icons';
 
 const STEP_LABELS = {
   transcribe: 'transcription',
@@ -195,8 +196,8 @@ export default function PodcastDetail() {
   return (
     <div>
       <div className="mb-6">
-        <Link to="/podcasts" className="text-sm text-blue-700 hover:underline">
-          &larr; All podcasts
+        <Link to="/podcasts" className="text-sm link hover:underline">
+          <ArrowLeft /> All podcasts
         </Link>
 
         {editing ? (
@@ -208,7 +209,7 @@ export default function PodcastDetail() {
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 required
-                className="w-full border rounded-lg px-3 py-2 text-sm"
+                className="w-full border rounded px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -223,14 +224,14 @@ export default function PodcastDetail() {
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft disabled:opacity-50"
               >
                 {saving ? 'Saving...' : 'Save'}
               </button>
               <button
                 type="button"
                 onClick={() => { setEditing(false); setError(null); }}
-                className="px-4 py-2 border text-sm rounded-lg hover:bg-gray-50"
+                className="px-4 py-2 border text-sm rounded hover:bg-gray-50"
               >
                 Cancel
               </button>
@@ -238,7 +239,7 @@ export default function PodcastDetail() {
           </form>
         ) : (
           <>
-            <h1 className="text-2xl font-bold text-gray-900 mt-2">{podcast.title}</h1>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold leading-tight text-balance mt-2">{podcast.title}</h1>
             <ExternalLink href={podcast.rss_url} className="text-sm text-gray-600 break-all" />
             <div className="flex flex-wrap gap-2 mt-1">
               <SourceBadge type={podcast.source_type} />
@@ -257,22 +258,22 @@ export default function PodcastDetail() {
             <button
               onClick={handleFetch}
               disabled={isPolling}
-              className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              className="px-4 py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft disabled:opacity-50"
             >
               {isPolling ? 'Fetching…' : 'Fetch new episodes'}
             </button>
             <button
               onClick={openPicker}
               disabled={isPolling || loadingAvailable || available != null}
-              className="px-4 py-2 border bg-white text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
+              className="px-4 py-2 border bg-white text-sm rounded hover:bg-gray-50 disabled:opacity-50"
             >
               {loadingAvailable ? 'Loading episodes…' : 'Add past episodes'}
             </button>
             <details className="relative">
-              <summary className="list-none cursor-pointer px-4 py-2 border bg-white text-sm rounded-lg hover:bg-gray-50">
+              <summary className="list-none cursor-pointer px-4 py-2 border bg-white text-sm rounded hover:bg-gray-50">
                 More
               </summary>
-              <div className="absolute z-10 mt-1 w-64 bg-white border rounded-lg shadow-lg py-1 text-sm">
+              <div className="absolute z-10 mt-1 w-64 bg-white border rounded shadow-lg py-1 text-sm">
                 <button onClick={startEdit} className="block w-full text-left px-4 py-2 hover:bg-gray-50">
                   Edit title and tags
                 </button>
@@ -293,14 +294,14 @@ export default function PodcastDetail() {
             </details>
           </div>
           {eligible.pipeline > 0 && (
-            <div className="flex flex-wrap items-center gap-3 mb-6 text-sm border border-amber-200 bg-amber-50 rounded-lg p-3">
-              <span className="text-amber-900">
+            <div className="flex flex-wrap items-center gap-3 mb-6 text-sm border-2 border-ink rounded p-3">
+              <span className="text-ink">
                 {eligible.pipeline} episode{eligible.pipeline === 1 ? '' : 's'} not summarized yet.
               </span>
               <button
                 onClick={() => runBulk('pipeline')}
                 disabled={busy}
-                className="px-3 py-1.5 bg-white border border-amber-300 text-amber-900 rounded-lg hover:bg-amber-100 disabled:opacity-50"
+                className="px-3 py-1.5 bg-white border border-gray-400 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
               >
                 Transcribe and summarize all
               </button>
@@ -309,14 +310,14 @@ export default function PodcastDetail() {
                   <button
                     onClick={() => runBulk('transcribe')}
                     disabled={busy}
-                    className="px-3 py-1.5 bg-white border border-amber-300 text-amber-900 rounded-lg hover:bg-amber-100 disabled:opacity-50"
+                    className="px-3 py-1.5 bg-white border border-gray-400 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
                   >
                     Transcribe {eligible.transcribe} only
                   </button>
                   <button
                     onClick={() => runBulk('digest')}
                     disabled={busy}
-                    className="px-3 py-1.5 bg-white border border-amber-300 text-amber-900 rounded-lg hover:bg-amber-100 disabled:opacity-50"
+                    className="px-3 py-1.5 bg-white border border-gray-400 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
                   >
                     Summarize {eligible.digest} transcribed
                   </button>
@@ -333,8 +334,8 @@ export default function PodcastDetail() {
       </div>
 
       {available && (
-        <div className="mb-6 max-w-2xl border rounded-lg p-4 bg-gray-50">
-          <h2 className="text-lg font-semibold text-gray-800">Add past episodes</h2>
+        <div className="mb-6 max-w-2xl border rounded p-4 bg-gray-50">
+          <h2 className="font-display text-2xl font-bold leading-tight">Add past episodes</h2>
           <p className="text-sm text-gray-600">
             Pick episodes to download. They are transcribed and summarized by the next
             daily run, or right away with &ldquo;Transcribe and summarize all&rdquo;.
@@ -348,14 +349,14 @@ export default function PodcastDetail() {
           <div className="flex gap-2 mt-3">
             <button
               onClick={() => setAvailable(null)}
-              className="px-4 py-2 border bg-white text-sm rounded-lg hover:bg-gray-50"
+              className="px-4 py-2 border bg-white text-sm rounded hover:bg-gray-50"
             >
               Cancel
             </button>
             <button
               onClick={fetchPicked}
               disabled={picked.size === 0}
-              className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              className="px-4 py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft disabled:opacity-50"
             >
               Add {picked.size} episode{picked.size === 1 ? '' : 's'}
             </button>
@@ -365,19 +366,19 @@ export default function PodcastDetail() {
 
       {job && <div className="mb-6"><JobProgress job={job} /></div>}
 
-      <h2 className="text-lg font-semibold text-gray-900 mb-3">
+      <h2 className="font-display text-2xl font-bold leading-tight mb-3">
         Episodes ({episodes.length})
       </h2>
 
       {episodes.length === 0 ? (
         <p className="text-gray-600 text-sm">No episodes yet. Fetch new episodes to get the latest ones.</p>
       ) : (
-        <ul className="bg-white rounded-lg border divide-y max-w-4xl">
+        <ul className="border-t-2 border-ink divide-y max-w-4xl">
           {episodes.map((ep) => (
             <li key={ep.id} className="px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-1">
               <Link
                 to={`/episodes/${ep.id}`}
-                className="flex-1 min-w-0 text-sm text-blue-700 hover:underline font-medium line-clamp-2"
+                className="flex-1 min-w-0 text-[15px] title-link font-medium line-clamp-2"
               >
                 {ep.title}
               </Link>
@@ -390,7 +391,7 @@ export default function PodcastDetail() {
                   <button
                     onClick={() => runEpisode(ep, 'transcribe')}
                     disabled={busy}
-                    className="px-2 py-1 -my-1 text-blue-700 rounded hover:bg-blue-50 disabled:opacity-50"
+                    className="px-2 py-1 -my-1 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
                   >
                     Transcribe
                   </button>
@@ -399,7 +400,7 @@ export default function PodcastDetail() {
                   <button
                     onClick={() => runEpisode(ep, 'digest')}
                     disabled={busy}
-                    className="px-2 py-1 -my-1 text-blue-700 rounded hover:bg-blue-50 disabled:opacity-50"
+                    className="px-2 py-1 -my-1 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
                   >
                     Summarize
                   </button>

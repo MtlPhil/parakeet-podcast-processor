@@ -130,7 +130,7 @@ export default function AddPodcast({ embedded = false }) {
 
   return (
     <div className="max-w-lg">
-      {!embedded && <h1 className="text-2xl font-bold text-gray-900 mb-6">Add Podcast</h1>}
+      {!embedded && <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase leading-[0.95] tracking-tight mb-6">Add Podcast</h1>}
 
       {!preview && !job && (
         <Tabs
@@ -152,7 +152,7 @@ export default function AddPodcast({ embedded = false }) {
         <>
           <DiscoverPodcasts onPick={pickShow} />
           {submitting && <p className="text-sm text-gray-500 mt-3">Loading the episodes...</p>}
-          {error && <p className="text-sm text-red-600 mt-3">{error}</p>}
+          {error && <p className="text-sm text-red-700 mt-3">{error}</p>}
         </>
       )}
 
@@ -168,14 +168,14 @@ export default function AddPodcast({ embedded = false }) {
               onChange={(e) => setBulkText(e.target.value)}
               rows={10}
               placeholder={'https://example.com/feed.rss\nhttps://podcasts.apple.com/...\nhttps://www.youtube.com/@channel'}
-              className="w-full border rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border rounded px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-ink"
             />
             <p className="mt-1 text-xs text-gray-500">
               Same kinds of links as a single add. Each new podcast fetches its newest
               episodes per your settings; podcasts already in the library are skipped.
               {' '}{parseUrls(bulkText).length} URL{parseUrls(bulkText).length === 1 ? '' : 's'} found.
             </p>
-            <label className="inline-block mt-2 text-sm text-blue-700 hover:underline cursor-pointer rounded focus-within:outline-2 focus-within:outline-blue-600">
+            <label className="inline-block mt-2 text-sm link hover:underline cursor-pointer rounded focus-within:outline-2 focus-within:outline-ink">
               Import an OPML file
               <input type="file" accept=".opml,.xml,text/xml" onChange={importOpml} className="sr-only" />
             </label>
@@ -189,12 +189,12 @@ export default function AddPodcast({ embedded = false }) {
             />
           </div>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-red-700">{error}</p>}
 
           <button
             type="submit"
             disabled={submitting || parseUrls(bulkText).length === 0}
-            className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm font-medium"
+            className="w-full px-4 py-2 bg-ink text-white rounded hover:bg-ink-soft disabled:opacity-50 text-sm font-medium"
           >
             {submitting ? 'Adding...' : `Add ${parseUrls(bulkText).length} Podcast${parseUrls(bulkText).length === 1 ? '' : 's'}`}
           </button>
@@ -212,7 +212,7 @@ export default function AddPodcast({ embedded = false }) {
               onChange={(e) => setUrl(e.target.value)}
               required
               placeholder="RSS feed, Apple Podcasts or YouTube link"
-              className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ink"
             />
             <p className="mt-1 text-xs text-gray-500">
               Paste an RSS feed URL, an Apple Podcasts link, or a YouTube channel, video or
@@ -230,7 +230,7 @@ export default function AddPodcast({ embedded = false }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Auto-detected from feed"
-              className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ink"
             />
           </div>
           <div>
@@ -242,12 +242,12 @@ export default function AddPodcast({ embedded = false }) {
             />
           </div>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-red-700">{error}</p>}
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm font-medium"
+            className="w-full px-4 py-2 bg-ink text-white rounded hover:bg-ink-soft disabled:opacity-50 text-sm font-medium"
           >
             {submitting ? 'Looking up episodes...' : 'Continue'}
           </button>
@@ -271,20 +271,20 @@ export default function AddPodcast({ embedded = false }) {
             />
           </div>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-red-700">{error}</p>}
 
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => setPreview(null)}
-              className="px-4 py-2 border rounded-lg hover:bg-gray-50 text-sm font-medium"
+              className="px-4 py-2 border rounded hover:bg-gray-50 text-sm font-medium"
             >
               Back
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm font-medium"
+              className="flex-1 px-4 py-2 bg-ink text-white rounded hover:bg-ink-soft disabled:opacity-50 text-sm font-medium"
             >
               {submitting
                 ? 'Adding...'
@@ -302,7 +302,7 @@ export default function AddPodcast({ embedded = false }) {
           {done && !embedded && (
             <button
               onClick={() => navigate('/podcasts')}
-              className="mt-4 w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium"
+              className="mt-4 w-full px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 text-sm font-medium"
             >
               View Podcasts
             </button>

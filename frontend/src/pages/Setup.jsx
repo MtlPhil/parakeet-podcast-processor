@@ -24,6 +24,7 @@ import {
   primaryButton,
   secondaryButton,
 } from '../components/Form';
+import { ArrowLeft } from '../components/Icons';
 
 // The setup wizard. Admins see every page; other users only their own
 // (language, daily digest, podcasts). Every page can be skipped, and the
@@ -56,7 +57,7 @@ function StepFrame({ title, intro, children, onSave, saveLabel = 'Save and conti
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-bold text-gray-900">{title}</h2>
+        <h2 className="font-display text-2xl font-bold leading-tight">{title}</h2>
         {intro && <p className="text-sm text-gray-600 mt-1">{intro}</p>}
       </div>
       {children}
@@ -64,7 +65,7 @@ function StepFrame({ title, intro, children, onSave, saveLabel = 'Save and conti
       <div className="flex flex-wrap items-center gap-3 pt-2 border-t">
         {onBack && (
           <button type="button" onClick={onBack} disabled={busy} className="text-sm text-gray-500 hover:text-gray-800 mr-auto">
-            ← Back
+            <ArrowLeft /> Back
           </button>
         )}
         <button type="button" onClick={onSkip} disabled={busy} className={`${secondaryButton} ${onBack ? '' : 'ml-auto'}`}>
@@ -175,7 +176,7 @@ function SummariesStep(nav) {
       <div className="space-y-2">
         <Choice name="provider" value="gemini" current={provider} onChange={choose} title="Google Gemini (recommended)">
           Good summaries at little or no cost. Needs an API key: sign in at{' '}
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="text-blue-600 underline">aistudio.google.com/apikey</a>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="link underline">aistudio.google.com/apikey</a>
           , click “Create API key”, and paste it below.
         </Choice>
         <Choice name="provider" value="openai" current={provider} onChange={choose} title="OpenAI (ChatGPT)">
@@ -212,13 +213,13 @@ function SummariesStep(nav) {
                 </select>
               </Field>
             ) : (
-              <p className="text-sm text-amber-700">
+              <p className="text-sm text-ink">
                 Ollama is running but has no models yet. Open Ollama, download a model (for example
                 “gemma4:12b”), then check again.
               </p>
             )
           ) : (
-            <p className="text-sm text-amber-700">
+            <p className="text-sm text-ink">
               Ollama isn't running on this computer. Install it from{' '}
               <a href="https://ollama.com/download" target="_blank" rel="noreferrer" className="underline">ollama.com/download</a>
               , open it, download a model, then check again.
@@ -354,10 +355,10 @@ function DailyStep({ me, reload, ...nav }) {
       )}
 
       {isAdmin && smtp && (
-        <div className="border rounded-lg p-4 space-y-3 bg-gray-50">
+        <div className="border rounded p-4 space-y-3 bg-gray-50">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-medium text-gray-800">How P3 sends email (for everyone)</p>
-            <button type="button" onClick={useGmail} className="text-xs text-blue-600 underline">I use Gmail</button>
+            <button type="button" onClick={useGmail} className="text-xs link underline">I use Gmail</button>
           </div>
           <p className="text-xs text-gray-600">
             P3 sends through your own email account. With Gmail, use an{' '}
@@ -469,11 +470,11 @@ function NetworkStep(nav) {
         </div>
       )}
       {!net.managed && lan !== net.lan && (
-        <p className="text-xs text-amber-700">Saved. Restart P3 for this to take effect.</p>
+        <p className="text-xs text-ink">Saved. Restart P3 for this to take effect.</p>
       )}
       {restarting && <p className="text-sm text-gray-600">Restarting P3... this takes a few seconds.</p>}
       {busyJobs && (
-        <div className="text-sm text-amber-700 space-y-2">
+        <div className="text-sm text-ink space-y-2">
           <p>{busyJobs}</p>
           <button type="button" onClick={() => apply(true)} className={secondaryButton}>Change it anyway</button>
         </div>
@@ -505,13 +506,13 @@ function DoneStep({ onFinish, onBack }) {
   const [busy, setBusy] = useState(false);
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold text-gray-900">You're all set</h2>
+      <h2 className="font-display text-2xl font-bold leading-tight">You're all set</h2>
       <p className="text-sm text-gray-600">
         Everything you chose can be changed later in Settings, where you can also open this setup again.
         New episodes show up on the Dashboard as they're processed.
       </p>
       <div className="flex gap-3 pt-2 border-t">
-        <button type="button" onClick={onBack} className="text-sm text-gray-500 hover:text-gray-800 mr-auto">← Back</button>
+        <button type="button" onClick={onBack} className="text-sm text-gray-500 hover:text-gray-800 mr-auto"><ArrowLeft /> Back</button>
         <button type="button" disabled={busy} onClick={() => { setBusy(true); onFinish(); }} className={primaryButton}>
           Go to P3
         </button>
@@ -547,11 +548,11 @@ export default function Setup() {
   const current = steps[index];
 
   return (
-    <div className="min-h-screen bg-gray-100 py-6 px-4">
+    <div className="min-h-screen bg-paper py-6 px-4">
       <div className="max-w-2xl mx-auto">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-blue-600">P3 · Setup</p>
+            <p className="font-display text-2xl font-extrabold uppercase leading-none">Parakeet</p>
             <p className="text-sm text-gray-600">Hi {me.display_name || me.username}</p>
           </div>
           <button onClick={finish} className="text-sm text-gray-500 hover:text-gray-800 underline">
@@ -561,13 +562,13 @@ export default function Setup() {
         <ol className="flex flex-wrap gap-2 mb-4">
           {[...steps, { key: 'done', label: 'Done' }].map((s, i) => (
             <li key={s.key} className={`text-xs px-2 py-1 rounded-full ${
-              i === index ? 'bg-blue-600 text-white' : i < index ? 'bg-blue-100 text-blue-800' : 'bg-white text-gray-500 border'
+              i === index ? 'bg-ink text-white' : i < index ? 'bg-gray-200 text-ink' : 'bg-white text-gray-500 border'
             }`}>
               {i + 1}. {s.label}
             </li>
           ))}
         </ol>
-        <div className="bg-white rounded-xl shadow p-5 sm:p-6">
+        <div className="border-t-2 border-ink pt-5">
           {current ? (
             <current.Component key={current.key} me={me} reload={reload} onNext={onNext} onSkip={onNext} onBack={onBack} />
           ) : (

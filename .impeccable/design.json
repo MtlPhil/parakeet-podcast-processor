@@ -1,0 +1,452 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T12:00:00Z",
+  "title": "Design System: Parakeet",
+  "extensions": {
+    "colorMeta": {
+      "cover-yellow": {
+        "role": "primary",
+        "displayName": "Cover Yellow",
+        "canonical": "#ffd60a",
+        "tonalRamp": [
+          "#3d3300",
+          "#6b5900",
+          "#a38700",
+          "#e0b800",
+          "#ffd60a",
+          "#ffe55c",
+          "#fff4b8",
+          "#fffbe6"
+        ]
+      },
+      "cover-deep": {
+        "role": "primary",
+        "displayName": "Cover Deep",
+        "canonical": "#e0b800",
+        "tonalRamp": [
+          "#3d3300",
+          "#6b5900",
+          "#a38700",
+          "#e0b800",
+          "#ffd60a",
+          "#ffe55c",
+          "#fff4b8",
+          "#fffbe6"
+        ]
+      },
+      "highlighter-wash": {
+        "role": "primary",
+        "displayName": "Highlighter Wash",
+        "canonical": "#fff4b8",
+        "tonalRamp": [
+          "#3d3300",
+          "#6b5900",
+          "#a38700",
+          "#e0b800",
+          "#ffd60a",
+          "#ffe55c",
+          "#fff4b8",
+          "#fffbe6"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#141414",
+        "tonalRamp": [
+          "#1a1a18",
+          "#2a2a27",
+          "#3f3f3b",
+          "#55554f",
+          "#6e6e69",
+          "#a3a39e",
+          "#e2e2df",
+          "#f7f7f6"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#3a3a3a",
+        "tonalRamp": [
+          "#1a1a18",
+          "#2a2a27",
+          "#3f3f3b",
+          "#55554f",
+          "#6e6e69",
+          "#a3a39e",
+          "#e2e2df",
+          "#f7f7f6"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#1a1a18",
+          "#2a2a27",
+          "#3f3f3b",
+          "#55554f",
+          "#6e6e69",
+          "#a3a39e",
+          "#e2e2df",
+          "#f7f7f6"
+        ]
+      },
+      "paper-shade": {
+        "role": "neutral",
+        "displayName": "Paper Shade",
+        "canonical": "#f7f7f6",
+        "tonalRamp": [
+          "#1a1a18",
+          "#2a2a27",
+          "#3f3f3b",
+          "#55554f",
+          "#6e6e69",
+          "#a3a39e",
+          "#e2e2df",
+          "#f7f7f6"
+        ]
+      },
+      "wash-gray": {
+        "role": "neutral",
+        "displayName": "Wash Gray",
+        "canonical": "#efefed",
+        "tonalRamp": [
+          "#1a1a18",
+          "#2a2a27",
+          "#3f3f3b",
+          "#55554f",
+          "#6e6e69",
+          "#a3a39e",
+          "#e2e2df",
+          "#f7f7f6"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e2e2df",
+        "tonalRamp": [
+          "#1a1a18",
+          "#2a2a27",
+          "#3f3f3b",
+          "#55554f",
+          "#6e6e69",
+          "#a3a39e",
+          "#e2e2df",
+          "#f7f7f6"
+        ]
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field Line",
+        "canonical": "#cdcdc9",
+        "tonalRamp": [
+          "#1a1a18",
+          "#2a2a27",
+          "#3f3f3b",
+          "#55554f",
+          "#6e6e69",
+          "#a3a39e",
+          "#e2e2df",
+          "#f7f7f6"
+        ]
+      },
+      "quiet-gray": {
+        "role": "neutral",
+        "displayName": "Quiet Gray",
+        "canonical": "#a3a39e",
+        "tonalRamp": [
+          "#1a1a18",
+          "#2a2a27",
+          "#3f3f3b",
+          "#55554f",
+          "#6e6e69",
+          "#a3a39e",
+          "#e2e2df",
+          "#f7f7f6"
+        ]
+      },
+      "placeholder-gray": {
+        "role": "neutral",
+        "displayName": "Placeholder Gray",
+        "canonical": "#6e6e69",
+        "tonalRamp": [
+          "#1a1a18",
+          "#2a2a27",
+          "#3f3f3b",
+          "#55554f",
+          "#6e6e69",
+          "#a3a39e",
+          "#e2e2df",
+          "#f7f7f6"
+        ]
+      },
+      "caption-gray": {
+        "role": "neutral",
+        "displayName": "Caption Gray",
+        "canonical": "#55554f",
+        "tonalRamp": [
+          "#1a1a18",
+          "#2a2a27",
+          "#3f3f3b",
+          "#55554f",
+          "#6e6e69",
+          "#a3a39e",
+          "#e2e2df",
+          "#f7f7f6"
+        ]
+      },
+      "body-gray": {
+        "role": "neutral",
+        "displayName": "Body Gray",
+        "canonical": "#3f3f3b",
+        "tonalRamp": [
+          "#1a1a18",
+          "#2a2a27",
+          "#3f3f3b",
+          "#55554f",
+          "#6e6e69",
+          "#a3a39e",
+          "#e2e2df",
+          "#f7f7f6"
+        ]
+      },
+      "error-ink": {
+        "role": "status",
+        "displayName": "Error Ink",
+        "canonical": "oklch(50.5% 0.213 27.518)",
+        "tonalRamp": [
+          "oklch(25% 0.09 27)",
+          "oklch(39.6% 0.141 25.723)",
+          "oklch(44.4% 0.177 26.899)",
+          "oklch(50.5% 0.213 27.518)",
+          "oklch(57.7% 0.245 27.325)",
+          "oklch(80.8% 0.114 19.571)",
+          "oklch(93.6% 0.032 17.717)",
+          "oklch(97.1% 0.013 17.38)"
+        ]
+      },
+      "error-wash": {
+        "role": "status",
+        "displayName": "Error Wash",
+        "canonical": "oklch(93.6% 0.032 17.717)",
+        "tonalRamp": [
+          "oklch(25% 0.09 27)",
+          "oklch(39.6% 0.141 25.723)",
+          "oklch(44.4% 0.177 26.899)",
+          "oklch(50.5% 0.213 27.518)",
+          "oklch(57.7% 0.245 27.325)",
+          "oklch(80.8% 0.114 19.571)",
+          "oklch(93.6% 0.032 17.717)",
+          "oklch(97.1% 0.013 17.38)"
+        ]
+      },
+      "success-ink": {
+        "role": "status",
+        "displayName": "Success Ink",
+        "canonical": "oklch(52.7% 0.154 150.069)",
+        "tonalRamp": [
+          "oklch(26.6% 0.065 152.934)",
+          "oklch(39.3% 0.095 152.535)",
+          "oklch(44.8% 0.119 151.328)",
+          "oklch(52.7% 0.154 150.069)",
+          "oklch(62.7% 0.194 149.214)",
+          "oklch(87.1% 0.15 154.449)",
+          "oklch(96.2% 0.044 156.743)",
+          "oklch(98.2% 0.018 155.826)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The home page title only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Every other page title, uppercase."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Chapter numbers in the home page margin."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Episode and post titles, sentence case."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Uppercase section heads: Contents, Earlier, Last daily run."
+      },
+      "reading": {
+        "displayName": "Reading",
+        "purpose": "Summaries and synopses, 65ch measure."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Rail links, tabs, list titles, link rows."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Forms, buttons, metadata lines."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Badges, language toggle, help text; the smallest size in the system."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Floating popovers only (citation popover, actions menu)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "color-change",
+        "value": "color, background-color, border-color 150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Nav item hover."
+      },
+      {
+        "name": "progress",
+        "value": "all 500ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Job progress bar width."
+      },
+      {
+        "name": "loading-pulse",
+        "value": "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        "purpose": "Loading placeholders."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Every action: ink fill, white text.",
+      "html": "<button class=\"ds-btn-primary\">Summarize 2 transcribed episodes</button>",
+      "css": ".ds-btn-primary{font-family:'Barlow',ui-sans-serif,system-ui,sans-serif;font-size:14px;font-weight:500;background:#141414;color:#fff;padding:8px 16px;border:none;border-radius:4px;cursor:pointer}.ds-btn-primary:hover{background:#3a3a3a}.ds-btn-primary:focus-visible{outline:2px solid #141414;outline-offset:2px}.ds-btn-primary:active{background:#000}.ds-btn-primary:disabled{opacity:.5}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Second choice beside a primary.",
+      "html": "<button class=\"ds-btn-secondary\">Cancel</button>",
+      "css": ".ds-btn-secondary{font-family:'Barlow',ui-sans-serif,system-ui,sans-serif;font-size:14px;background:#fff;color:#141414;padding:8px 16px;border:1px solid #e2e2df;border-radius:4px;cursor:pointer}.ds-btn-secondary:hover{background:#f7f7f6}.ds-btn-secondary:focus-visible{outline:2px solid #141414;outline-offset:2px}.ds-btn-secondary:active{background:#efefed}"
+    },
+    {
+      "name": "Link",
+      "kind": "custom",
+      "refersTo": "link",
+      "description": "Ink text with a yellow underline that turns ink on hover.",
+      "html": "<p class=\"ds-p\"><a class=\"ds-link\" href=\"#\">Episode page</a> <a class=\"ds-link\" href=\"#\">Transcript</a></p>",
+      "css": ".ds-p{font-family:'Barlow',ui-sans-serif,system-ui,sans-serif;font-size:15px;display:flex;gap:20px}.ds-link{color:#141414;text-decoration:underline;text-decoration-color:#e0b800;text-decoration-thickness:2px;text-underline-offset:3px}.ds-link:hover{text-decoration-color:#141414}.ds-link:focus-visible{outline:2px solid #141414;outline-offset:2px}.ds-link:active{color:#000}"
+    },
+    {
+      "name": "Navigation Rail",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "The cover-yellow frame with the wordmark and links.",
+      "html": "<nav class=\"ds-rail\"><p class=\"ds-mark\">Parakeet</p><p class=\"ds-tag\">Notes on your podcasts</p><div class=\"ds-bar\"></div><a class=\"ds-nav ds-nav-active\" href=\"#\">Today</a><a class=\"ds-nav\" href=\"#\">Podcasts</a><a class=\"ds-nav\" href=\"#\">Search</a><a class=\"ds-nav\" href=\"#\">Ask</a></nav>",
+      "css": ".ds-rail{font-family:'Barlow',ui-sans-serif,system-ui,sans-serif;width:224px;background:#ffd60a;color:#141414;padding:24px 0 16px}.ds-mark{font-family:'Barlow Condensed','Barlow',ui-sans-serif,sans-serif;font-weight:800;font-size:2rem;line-height:1;text-transform:uppercase;letter-spacing:-.025em;margin:0 20px}.ds-tag{font-size:14px;margin:4px 20px 0}.ds-bar{height:6px;background:#141414;margin:16px 20px 20px}.ds-nav{display:block;margin:0 8px;padding:8px 12px;border-radius:4px;font-size:15px;font-weight:500;color:#141414;text-decoration:none;transition:background-color .15s}.ds-nav:hover{background:rgb(20 20 20 / .1)}.ds-nav:focus-visible{outline:2px solid #141414;outline-offset:2px}.ds-nav:active{background:rgb(20 20 20 / .2)}.ds-nav-active,.ds-nav-active:hover{background:#141414;color:#ffd60a}"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Tab row on a 2px ink baseline; selected tab is an ink block.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab ds-tab-on\" role=\"tab\" aria-selected=\"true\">Summary</button><button class=\"ds-tab\" role=\"tab\">Transcript</button><button class=\"ds-tab\" role=\"tab\">Posts</button></div>",
+      "css": ".ds-tabs{display:flex;gap:4px;border-bottom:2px solid #141414}.ds-tab{font-family:'Barlow',ui-sans-serif,system-ui,sans-serif;font-size:15px;font-weight:600;padding:8px 16px;border:none;border-radius:4px 4px 0 0;background:transparent;color:#55554f;cursor:pointer}.ds-tab:hover{background:#efefed;color:#141414}.ds-tab:focus-visible{outline:2px solid #141414;outline-offset:2px}.ds-tab:active{background:#e2e2df}.ds-tab-on,.ds-tab-on:hover{background:#141414;color:#fff}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Hairline field with an ink focus ring.",
+      "html": "<label class=\"ds-label\">Feed URL<input class=\"ds-input\" placeholder=\"https://\"></label>",
+      "css": ".ds-label{font-family:'Barlow',ui-sans-serif,system-ui,sans-serif;display:block;font-size:14px;font-weight:500;color:#3f3f3b}.ds-input{font-family:'Barlow',ui-sans-serif,system-ui,sans-serif;display:block;width:100%;margin-top:4px;font-size:14px;padding:8px 12px;border:1px solid #e2e2df;border-radius:4px;color:#141414;background:#fff;box-sizing:border-box}.ds-input::placeholder{color:#6e6e69}.ds-input:hover{border-color:#cdcdc9}.ds-input:focus-visible,.ds-input:focus{outline:none;box-shadow:0 0 0 2px #141414}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Episode and job states in greys; only failed is red.",
+      "html": "<span class=\"ds-badge ds-b-out\">Transcribed</span> <span class=\"ds-badge ds-b-run\">Running</span> <span class=\"ds-badge ds-b-fail\">Failed</span>",
+      "css": ".ds-badge{font-family:'Barlow',ui-sans-serif,system-ui,sans-serif;display:inline-block;font-size:12px;font-weight:500;padding:2px 8px;border-radius:4px}.ds-b-out{border:1px solid #a3a39e;color:#3f3f3b}.ds-b-run{border:1px solid #141414;color:#141414}.ds-b-fail{background:oklch(93.6% 0.032 17.717);color:oklch(44.4% 0.177 26.899)}"
+    },
+    {
+      "name": "Chapter",
+      "kind": "custom",
+      "refersTo": "takeaways",
+      "description": "Signature: numbered chapter with a summary and its highlighted Takeaways.",
+      "html": "<article class=\"ds-ch\"><p class=\"ds-num\">1</p><div><h2 class=\"ds-ct\"><a href=\"#\">An episode title in sentence case</a></h2><p class=\"ds-show\">The show</p><div class=\"ds-read\"><p class=\"ds-h\">The main argument</p><p>One paragraph of the summary, read in full.</p><div class=\"ds-take\"><p class=\"ds-h\">Takeaways</p><p>What matters, under the highlighter.</p></div></div></div></article>",
+      "css": ".ds-ch{display:grid;grid-template-columns:4.5rem minmax(0,1fr);column-gap:16px;padding:32px 0;border-top:2px solid #141414;color:#141414}.ds-num{font-family:'Barlow Condensed','Barlow',ui-sans-serif,sans-serif;font-weight:800;font-size:3.75rem;line-height:.8;margin:0}.ds-ct{font-family:'Barlow Condensed','Barlow',ui-sans-serif,sans-serif;font-weight:700;font-size:1.875rem;line-height:1.25;margin:0}.ds-ct a{color:#141414;text-decoration:none;text-decoration-color:#e0b800;text-decoration-thickness:2px;text-underline-offset:4px}.ds-ct a:hover{text-decoration-line:underline}.ds-ct a:focus-visible{outline:2px solid #141414;outline-offset:2px}.ds-ct a:active{color:#000}.ds-show{font-family:'Barlow',ui-sans-serif,system-ui,sans-serif;font-size:15px;color:#55554f;margin:4px 0 0}.ds-read{font-family:'Literata',ui-serif,Georgia,serif;font-size:17px;line-height:1.7;max-width:65ch;margin-top:20px}.ds-h{font-family:'Barlow Condensed','Barlow',ui-sans-serif,sans-serif;font-weight:700;font-size:1.25rem;line-height:1.25;margin:12px 0 0}.ds-take{background:#fff4b8;margin:0 -12px;padding:8px 12px;border-radius:4px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Study Guide",
+    "overview": "Parakeet is a study guide to your own shows: each night's episodes condensed into chapters you read straight through. A solid cover-yellow frame holds plain white pages of near-black ink. Titles are set big in a heavy condensed grotesque, the reading text in a calm book serif, and the interface in a plain grotesque that stays out of the way. The one flourish is the highlighter: the yellow of the cover comes back inside a page only to mark what matters.\n\nThe system refuses the SaaS dashboard (stat tiles, cards, charts) and the news feed. It is not decorative and has no bird theme, whatever the product's name suggests. Structure comes from rules, not containers: a heavy ink rule opens each chapter and section, hairlines separate list entries, and nothing on a page floats on a shadow.",
+    "keyCharacteristics": [
+      "A cover-yellow frame (rail on desktop, top bar on phone) with black lettering; white pages inside.",
+      "Condensed heavy titles, Literata for reading, Barlow for everything else.",
+      "Numbered chapters with large condensed numerals in the margin.",
+      "Ink rules and hairlines instead of cards; flat pages.",
+      "Yellow inside a page means \"highlighted\", never \"selected\"."
+    ],
+    "rules": [
+      {
+        "name": "The Highlighter Rule",
+        "body": "Inside a page, yellow marks what matters (Takeaways, search matches, the transcript's current segment, Ask's well-supported citation markers) and the underline of links. Selection, toggles, filters, notices, badges, buttons and their hovers use ink and greys.",
+        "section": "colors"
+      },
+      {
+        "name": "The Frame Rule",
+        "body": "Solid Cover Yellow belongs to the frame. A page never sets a yellow panel, yellow button or yellow background behind interface.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Condensed uppercase is for the guide's own furniture (page titles, section heads); content titles stay in sentence case at title size. Neither is ever set small and letterspaced above another heading.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Page Rule",
+        "body": "Nothing that sits in the page flow carries a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep Cover Yellow (#ffd60a) solid and confined to the frame: rail, phone bar, sign-in cover.",
+      "**Do** mark what matters with Highlighter Wash (#fff4b8): Takeaways, the transcript's current segment.",
+      "**Do** separate entries with hairlines (#e2e2df) and open sections with a 2px ink rule.",
+      "**Do** set reading text in Literata at 17px, line-height 1.7, within 65ch.",
+      "**Do** use ink buttons with white text and 4px corners for every action.",
+      "**Do** draw icons as authored SVG with a 1.75 stroke."
+    ],
+    "donts": [
+      "**Don't** build stat tiles, dashboard cards or charts; say the library's state in one sentence.",
+      "**Don't** use yellow for interface state (selected filters, active toggles, button hovers, notices, chat bubbles); use ink and greys (hover and active fills #efefed).",
+      "**Don't** put a shadow on anything in the page flow.",
+      "**Don't** set a small uppercase label above a heading.",
+      "**Don't** add decoration that slows reading, or any bird imagery.",
+      "**Don't** use glyph or emoji icons, or an icon package.",
+      "**Don't** set text below 12px (0.75rem)."
+    ]
+  }
+}

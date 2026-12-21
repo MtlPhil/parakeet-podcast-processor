@@ -6,7 +6,7 @@ export default function JobProgress({ job }) {
   const pct = Math.round((job.progress || 0) * 100);
 
   return (
-    <div role="status" className="border rounded-lg p-4 bg-white">
+    <div role="status" className="border rounded p-4 bg-white">
       <div className="flex items-center justify-between mb-2">
         <span className="text-sm font-medium text-gray-700">{jobLabel(job.job_type)}</span>
         <StatusBadge status={job.status} />
@@ -17,13 +17,13 @@ export default function JobProgress({ job }) {
       {job.status === 'running' && (
         <div className="w-full bg-gray-200 rounded-full h-2">
           <div
-            className="bg-blue-500 h-2 rounded-full transition-all duration-500"
+            className="bg-ink h-2 rounded-full transition-all duration-500"
             style={{ width: `${pct}%` }}
           />
         </div>
       )}
       {job.error && (
-        <p className="text-sm text-red-600 mt-2">{job.error}</p>
+        <p className="text-sm text-red-700 mt-2">{job.error}</p>
       )}
     </div>
   );

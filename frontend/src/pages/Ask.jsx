@@ -15,6 +15,7 @@ import {
 import MarkdownText from '../components/MarkdownText';
 import { useMe } from '../hooks/useMe';
 import { plainText } from '../plainText';
+import { ArrowUpRight } from '../components/Icons';
 
 const formatTime = (seconds) => {
   if (seconds == null) return '';
@@ -99,8 +100,8 @@ function Citation({ source, weak, flagged, onFlag }) {
   const tone = flagged
     ? 'text-red-800 bg-red-100 hover:bg-red-200'
     : weak
-      ? 'text-amber-800 bg-amber-100 hover:bg-amber-200'
-      : 'text-blue-700 bg-blue-50 hover:bg-blue-100';
+      ? 'text-gray-700 bg-gray-100 hover:bg-gray-200'
+      : 'text-ink bg-cover hover:bg-cover-deep';
   return (
     <span ref={ref} className="relative inline-block">
       <button
@@ -108,19 +109,19 @@ function Citation({ source, weak, flagged, onFlag }) {
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-label={`Source ${source.n}: ${sourceLine(source)}`}
-        className={`relative align-super text-[11px] leading-none font-semibold rounded px-1.5 py-0.5 mx-0.5 after:absolute after:-inset-1.5 after:content-[''] ${tone}`}
+        className={`relative align-super text-xs leading-none font-semibold rounded px-1.5 py-0.5 mx-0.5 after:absolute after:-inset-1.5 after:content-[''] ${tone}`}
       >
         {source.n}
       </button>
       {open && (
         <span
           role="dialog"
-          className="absolute z-20 left-0 top-full mt-1 w-72 max-w-[80vw] bg-white border border-gray-200 rounded-lg shadow-lg p-3 text-xs text-gray-700 not-italic font-normal block"
+          className="absolute z-20 left-0 top-full mt-1 w-72 max-w-[80vw] bg-white border border-gray-200 rounded shadow-lg p-3 text-xs text-gray-700 not-italic font-normal block"
         >
-          <Link to={sourceLink(source)} className="font-medium text-blue-700 hover:underline block break-words">
+          <Link to={sourceLink(source)} className="font-medium title-link block break-words">
             {sourceLine(source)}
           </Link>
-          {weak && <span className="block text-amber-800 mt-1">This passage may not support the sentence.</span>}
+          {weak && <span className="block text-ink mt-1">This passage may not support the sentence.</span>}
           <span className="block mt-1 whitespace-pre-line break-words">
             {source.text.length > 240 ? `${source.text.slice(0, 240)}…` : source.text}
           </span>
@@ -162,17 +163,17 @@ function WebCitation({ source }) {
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-label={`Web source ${source.n}: ${source.site}`}
-        className="align-super text-[10px] font-semibold rounded px-1 mx-0.5 text-emerald-800 bg-emerald-50 hover:bg-emerald-100"
+        className="align-super text-xs font-semibold rounded px-1 mx-0.5 text-ink border border-gray-400 hover:bg-gray-100"
       >
         W{source.n}
       </button>
       {open && (
         <span
           role="dialog"
-          className="absolute z-20 left-0 top-full mt-1 w-72 max-w-[80vw] bg-white border border-gray-200 rounded-lg shadow-lg p-3 text-xs text-gray-700 font-normal block"
+          className="absolute z-20 left-0 top-full mt-1 w-72 max-w-[80vw] bg-white border border-gray-200 rounded shadow-lg p-3 text-xs text-gray-700 font-normal block"
         >
-          <a href={source.url} target="_blank" rel="noopener noreferrer" className="font-medium text-emerald-800 hover:underline block break-words">
-            {source.site}: {source.title} ↗
+          <a href={source.url} target="_blank" rel="noopener noreferrer" className="font-medium title-link block break-words">
+            {source.site}: {source.title} <ArrowUpRight />
           </a>
           <span className="block text-gray-500 mt-1">From the web, not your podcasts.</span>
           <span className="block mt-1 break-words">
@@ -234,16 +235,16 @@ function SourceCard({ source }) {
   return (
     <li className="py-2">
       <div className="flex items-baseline gap-2">
-        <span className="text-xs font-semibold text-blue-800 bg-blue-100 rounded px-1.5 py-0.5 shrink-0 tabular-nums">
+        <span className="text-xs font-semibold text-ink border border-gray-400 rounded px-1.5 py-0.5 shrink-0 tabular-nums">
           {source.n}
         </span>
         <div className="min-w-0 flex-1">
-          <Link to={sourceLink(source)} className="text-sm text-blue-700 hover:underline break-words">
+          <Link to={sourceLink(source)} className="text-sm link hover:underline break-words">
             {sourceLine(source)}
           </Link>
           {AI_WRITTEN.has(source.kind) && (
             <span
-              className="ml-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded px-1"
+              className="ml-2 text-xs text-ink bg-gray-100 border border-gray-400 rounded px-1"
               title="Written by the summarizing model from the transcript, not said in the episode. Check the transcript before quoting it."
             >
               AI summary
@@ -274,14 +275,14 @@ function WebSources({ sources, mode }) {
   if (!shown.length) return null;
   return (
     <div className="mt-4">
-      <h3 className="text-sm font-semibold text-emerald-900 mb-2">From the web</h3>
-      <ul className="space-y-2">
+      <h3 className="font-display text-lg font-bold uppercase tracking-tight mb-1">From the web</h3>
+      <ul className="divide-y border-y">
         {shown.map((s) => (
-          <li key={s.n} className="border border-emerald-200 bg-emerald-50/40 rounded-lg p-3 flex gap-2">
-            <span className="text-xs font-semibold text-emerald-800 bg-emerald-100 rounded px-1.5 py-0.5 shrink-0 h-fit">W{s.n}</span>
+          <li key={s.n} className="py-2 flex gap-2">
+            <span className="text-xs font-semibold text-ink border border-gray-400 rounded px-1.5 py-0.5 shrink-0 h-fit">W{s.n}</span>
             <div className="min-w-0">
-              <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-emerald-800 hover:underline break-words">
-                {s.site}: {s.title} ↗
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-sm font-medium title-link break-words">
+                {s.site}: {s.title} <ArrowUpRight />
               </a>
               <p className="text-xs text-gray-600 mt-1 break-words">{s.text}</p>
             </div>
@@ -368,7 +369,7 @@ function ScopeLine({ scope }) {
       ? ` · ${scope.episodes_indexed} of ${scope.episodes_processed} episodes indexed`
       : ` · ${scope.episodes_indexed} episodes`;
   return (
-    <p className="text-[11px] text-gray-500 mt-3">
+    <p className="text-xs text-gray-500 mt-3">
       Searched: {shows}, {dates}
       {scope.speakers?.length > 0 && `, what ${scope.speakers.join(' or ')} said`}
       {scope.inferred && ' (read from your question)'}
@@ -469,9 +470,9 @@ function AssistantMessage({ message, question }) {
     setTimeout(() => setCopied(false), 2500);
   };
   return (
-    <div className="bg-white border rounded-xl p-4 shadow-sm">
+    <div className="border-t-2 border-ink pt-4">
       {NOTICES[message.mode] && (
-        <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1 mb-3">
+        <p className="text-xs text-ink bg-gray-100 border border-gray-400 rounded px-2 py-1 mb-3">
           {NOTICES[message.mode]}
         </p>
       )}
@@ -486,16 +487,16 @@ function AssistantMessage({ message, question }) {
         />
       )}
       {message.weak?.length > 0 && (
-        <p className="text-xs text-amber-800 mt-2">
+        <p className="text-xs text-ink mt-2">
           {message.weak.length === 1 ? 'One citation (in amber) points' : `${message.weak.length} citations (in amber) point`} to a
           passage that may not support its sentence: check it before relying on it.
         </p>
       )}
       {message.webError && (
-        <p className="text-xs text-amber-700 mt-2">The web search failed ({message.webError}); this answer uses your podcasts only.</p>
+        <p className="text-xs text-ink mt-2">The web search failed ({message.webError}); this answer uses your podcasts only.</p>
       )}
       {message.uncited && (
-        <p className="text-xs text-amber-700 mt-2">
+        <p className="text-xs text-ink mt-2">
           This answer cites no passage: check it against the sources before relying on it.
         </p>
       )}
@@ -533,7 +534,7 @@ function Pending({ stage, tool, sources, startedAt }) {
   }, []);
   const seconds = Math.round((now - (startedAt || now)) / 1000);
   return (
-    <div className="bg-white border rounded-xl p-4">
+    <div className="border-t-2 border-ink pt-4">
       <p className="text-sm text-gray-600" role="status">
         <span className="animate-pulse">{stageLabel(stage, tool)}</span>{' '}
         <span className="tabular-nums">{seconds} s</span>
@@ -784,7 +785,7 @@ export default function Ask() {
           <button
             onClick={() => { setParams({}); setShowThreads(false); }}
             disabled={busy}
-            className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 lg:w-full"
+            className="px-3 py-1.5 text-sm bg-ink text-white rounded hover:bg-ink-soft disabled:opacity-50 lg:w-full"
           >
             New question
           </button>
@@ -809,7 +810,7 @@ export default function Ask() {
                 className="p-1.5 rounded text-gray-500 hover:text-red-700 hover:bg-red-50 lg:opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                 aria-label={`Delete conversation: ${t.title}`}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
                 </svg>
               </button>
@@ -819,7 +820,7 @@ export default function Ask() {
       </aside>
 
       <section className="flex-1 min-w-0">
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">Ask your library</h1>
+        <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase leading-[0.95] tracking-tight mb-1">Ask your library</h1>
         <p className="text-sm text-gray-600 mb-4 text-pretty">
           Answers come only from your podcasts. Each claim links to the transcript moment, or the episode summary, it comes from.
         </p>
@@ -841,7 +842,7 @@ export default function Ask() {
           </div>
         )}
         {status?.models_paused && (
-          <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2 mb-4">
+          <p className="text-xs text-ink bg-gray-100 border border-gray-400 rounded px-3 py-2 mb-4">
             An episode is being transcribed right now, so answers are limited to keyword matches until it finishes.
           </p>
         )}
@@ -854,7 +855,7 @@ export default function Ask() {
                 <button
                   key={q}
                   onClick={() => { setInput(q); inputRef.current?.focus(); }}
-                  className="text-left text-sm text-blue-800 bg-blue-50 hover:bg-blue-100 rounded-lg px-3 py-2"
+                  className="text-left text-[15px] text-ink border border-gray-300 hover:border-ink hover:bg-gray-100 rounded px-3 py-2"
                 >
                   {q}
                 </button>
@@ -867,7 +868,7 @@ export default function Ask() {
           {messages.map((m, i) =>
             m.role === 'user' ? (
               <div key={i} ref={i === messages.length - 1 ? lastRef : null} className="flex justify-end scroll-mt-20">
-                <p className="bg-gray-900 text-white text-sm rounded-xl px-4 py-2 max-w-[85%] whitespace-pre-line">
+                <p className="bg-gray-100 text-ink text-[15px] font-medium rounded px-4 py-2 max-w-[85%] whitespace-pre-line">
                   {m.content}
                 </p>
               </div>
@@ -885,12 +886,12 @@ export default function Ask() {
 
         {error && <p role="alert" className="text-sm text-red-700 mb-3">{error}</p>}
 
-        <form onSubmit={submit} className="sticky bottom-0 bg-gray-50 pt-2 pb-4 border-t lg:border-t-0">
+        <form onSubmit={submit} className="sticky bottom-0 bg-paper pt-2 pb-4 border-t-2 border-ink lg:border-t-0">
           <div className="flex items-center gap-2 mb-2 text-xs">
             <button
               type="button"
               onClick={() => setShowFilters(!showFilters)}
-              className={`px-2 py-1 rounded border ${activeFilters ? 'border-blue-300 bg-blue-50 text-blue-800' : 'text-gray-600 hover:bg-gray-100'}`}
+              className={`px-2 py-1 rounded border ${activeFilters ? 'border-gray-400 bg-gray-100 text-ink' : 'text-gray-600 hover:bg-gray-100'}`}
             >
               {activeFilters ? 'Filters on' : 'Filters'}
             </button>
@@ -955,7 +956,7 @@ export default function Ask() {
               rows={2}
               maxLength={2000}
               placeholder={messages.length ? 'Ask a follow-up…' : 'Ask about anything said in your podcasts…'}
-              className="flex-1 border rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="flex-1 border rounded px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ink"
             />
             {busy ? (
               <button
@@ -963,7 +964,7 @@ export default function Ask() {
                 onClick={() => stopAsk().catch((e) => setError(e.message))}
                 title="Stops the answer where it is and keeps what was written"
 
-                className="px-4 py-2 border text-sm rounded-lg hover:bg-gray-100"
+                className="px-4 py-2 border text-sm rounded hover:bg-gray-100"
               >
                 Stop
               </button>
@@ -971,7 +972,7 @@ export default function Ask() {
               <button
                 type="submit"
                 disabled={!input.trim()}
-                className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft disabled:opacity-50"
               >
                 Ask
               </button>

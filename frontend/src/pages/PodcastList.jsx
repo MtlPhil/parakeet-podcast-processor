@@ -44,10 +44,10 @@ export default function PodcastList() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Podcasts</h1>
+        <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase leading-[0.95] tracking-tight">Podcasts</h1>
         <Link
           to="/add"
-          className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700"
+          className="px-4 py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft"
         >
           Add Podcast
         </Link>
@@ -59,14 +59,14 @@ export default function PodcastList() {
         <>
         <div className="flex items-center gap-2 mb-3 text-xs text-gray-700">
           <span>Sort by</span>
-          <div className="inline-flex rounded-lg border overflow-hidden" role="group" aria-label="Sort by">
+          <div className="inline-flex rounded border overflow-hidden" role="group" aria-label="Sort by">
             {Object.entries(SORTS).map(([key, { label }]) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setSort(key, false)}
                 aria-pressed={sort === key}
-                className={`px-2.5 py-1.5 ${sort === key ? 'bg-blue-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'}`}
+                className={`px-2.5 py-1.5 ${sort === key ? 'bg-ink text-white' : 'bg-white text-gray-700 hover:bg-gray-50'}`}
               >
                 {label}
               </button>
@@ -77,17 +77,17 @@ export default function PodcastList() {
             onClick={() => setSort(sort, !reversed)}
             aria-pressed={reversed}
             title="Reverse the order"
-            className="inline-flex items-center gap-1 rounded-lg border bg-white px-2.5 py-1.5 text-gray-700 hover:bg-gray-50"
+            className="inline-flex items-center gap-1 rounded border bg-white px-2.5 py-1.5 text-gray-700 hover:bg-gray-50"
           >
             <span aria-hidden="true">⇅</span>
             {SORTS[sort].orders[reversed ? 1 : 0]}
           </button>
         </div>
-        <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
+        <ul className="grid grid-cols-[minmax(0,1fr)] border-t-2 border-ink divide-y">
           {sorted.map((p) => (
-            <li key={p.id} className="bg-white rounded-lg border p-4 flex items-center gap-4">
+            <li key={p.id} className="py-4 flex items-center gap-4">
               <Link to={`/podcasts/${p.id}`} className="flex-1 min-w-0 rounded">
-                <h2 className="font-medium text-gray-900 truncate">{p.title}</h2>
+                <h2 className="font-display text-xl font-bold leading-tight truncate">{p.title}</h2>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-gray-600">
                   <SourceBadge type={p.source_type} />
                   <span>{p.episode_count === 1 ? '1 episode' : `${p.episode_count ?? 0} episodes`}</span>
@@ -95,7 +95,7 @@ export default function PodcastList() {
                     <span>Latest {new Date(p.latest_episode_at).toLocaleDateString()}</span>
                   )}
                   {p.unprocessed_count > 0 && (
-                    <span className="text-amber-800 bg-amber-50 px-2 py-0.5 rounded">
+                    <span className="text-ink border border-ink px-2 py-0.5 rounded">
                       {p.unprocessed_count} not processed
                     </span>
                   )}
