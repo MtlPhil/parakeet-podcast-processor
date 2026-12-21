@@ -1,6 +1,69 @@
 @import "tailwindcss";
+@import "./fonts.css";
+
+/* The study guide: a cover-yellow frame around plain white pages. */
+@theme {
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", ui-sans-serif, sans-serif;
+  --font-read: "Literata", ui-serif, Georgia, serif;
+
+  --color-cover: #ffd60a;
+  --color-cover-deep: #e0b800;
+  --color-cover-wash: #fff4b8;
+  --color-ink: #141414;
+  --color-ink-soft: #3a3a3a;
+  --color-paper: #ffffff;
+
+  /* Neutral greys: the pages are white paper, not blue-grey screens. */
+  --color-gray-50: #f7f7f6;
+  --color-gray-100: #efefed;
+  --color-gray-200: #e2e2df;
+  --color-gray-300: #cdcdc9;
+  --color-gray-400: #a3a39e;
+  --color-gray-500: #6e6e69;
+  --color-gray-600: #55554f;
+  --color-gray-700: #3f3f3b;
+  --color-gray-800: #2a2a27;
+  --color-gray-900: #1a1a18;
+}
+
+/* A link in the guide: ink with a yellow underline that darkens on hover. */
+@utility link {
+  color: var(--color-ink);
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-cover-deep);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  &:hover {
+    text-decoration-color: var(--color-ink);
+  }
+}
+
+/* A title in a list: ink, underlined only on hover. */
+@utility title-link {
+  color: var(--color-ink);
+  text-decoration-color: var(--color-cover-deep);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  &:hover {
+    text-decoration-line: underline;
+  }
+}
+
+/* The highlighter: what matters on a page. */
+@utility highlight {
+  background-color: var(--color-cover-wash);
+  box-decoration-break: clone;
+}
 
 @layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-paper);
+    font-variant-numeric: tabular-nums;
+  }
+
   /* Tailwind v4 draws a bare `border` in currentColor; keep borders light. */
   *,
   ::before,
@@ -9,11 +72,28 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-blue-600);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
 
   ::placeholder {
     color: var(--color-gray-500);
+  }
+
+  ::selection {
+    background: var(--color-cover);
+    color: var(--color-ink);
+  }
+
+  mark {
+    background: var(--color-cover);
+    color: inherit;
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--color-ink);
+    accent-color: var(--color-ink);
   }
 }

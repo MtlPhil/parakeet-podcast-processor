@@ -44,7 +44,7 @@ export default function EmailSynopsis({ episodeId, language }) {
       {!open && (
         <button
           onClick={() => { setOpen(true); setResult(null); }}
-          className="px-3 py-1 bg-gray-100 text-gray-700 text-xs rounded-lg hover:bg-gray-200"
+          className="px-3 py-1 bg-gray-100 text-gray-700 text-xs rounded hover:bg-gray-200"
         >
           Email
         </button>
@@ -60,13 +60,13 @@ export default function EmailSynopsis({ episodeId, language }) {
             value={to}
             onChange={(e) => setTo(e.target.value)}
             placeholder="name@example.com, other@example.com"
-            className="flex-1 min-w-[16rem] border rounded-lg px-2 py-1 text-sm"
+            className="flex-1 min-w-[16rem] border rounded px-2 py-1 text-sm"
           />
           {canPickContacts && (
             <button
               type="button"
               onClick={pickContacts}
-              className="px-3 py-1 bg-gray-100 text-gray-700 text-xs rounded-lg hover:bg-gray-200"
+              className="px-3 py-1 bg-gray-100 text-gray-700 text-xs rounded hover:bg-gray-200"
             >
               Contacts
             </button>
@@ -74,7 +74,7 @@ export default function EmailSynopsis({ episodeId, language }) {
           <button
             type="submit"
             disabled={sending}
-            className="px-3 py-1 bg-blue-600 text-white text-xs rounded-lg hover:bg-blue-700 disabled:opacity-50"
+            className="px-3 py-1 bg-ink text-white text-xs rounded hover:bg-ink-soft disabled:opacity-50"
           >
             {sending ? 'Sending…' : 'Send'}
           </button>
@@ -88,7 +88,7 @@ export default function EmailSynopsis({ episodeId, language }) {
         </form>
       )}
       {result && (
-        <p className={`w-full text-xs ${result.ok ? 'text-green-700' : 'text-red-600'}`}>
+        <p className={`w-full text-xs ${result.ok ? 'text-green-700' : 'text-red-700'}`}>
           {result.text}
         </p>
       )}

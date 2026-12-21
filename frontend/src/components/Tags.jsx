@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatTags, parseTags } from '../tags';
+import { Close } from './Icons';
 
 const CHIP = 'bg-gray-100 text-gray-600 px-2 py-0.5 rounded';
 
@@ -35,17 +36,17 @@ export function TagInput({ value, onChange, placeholder }) {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 w-full border rounded-lg px-2 py-1.5 text-sm focus-within:ring-2 focus-within:ring-blue-500">
+    <div className="flex flex-wrap items-center gap-1.5 w-full border rounded px-2 py-1.5 text-sm focus-within:ring-2 focus-within:ring-ink">
       {tags.map((tag) => (
-        <span key={tag} className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-0.5 rounded">
+        <span key={tag} className="inline-flex items-center gap-1 bg-gray-100 text-gray-800 px-2 py-0.5 rounded">
           {tag}
           <button
             type="button"
             onClick={() => onChange(formatTags(tags.filter((t) => t !== tag)))}
             aria-label={`Remove ${tag}`}
-            className="text-blue-600 hover:text-blue-800 px-0.5"
+            className="p-0.5 rounded text-gray-600 hover:text-ink hover:bg-gray-200"
           >
-            ×
+            <Close />
           </button>
         </span>
       ))}

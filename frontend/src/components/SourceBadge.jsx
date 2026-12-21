@@ -1,6 +1,6 @@
 const LABELS = {
-  youtube_channel: ['YouTube channel', 'bg-red-100 text-red-800'],
-  youtube_video: ['YouTube video', 'bg-red-100 text-red-800'],
+  youtube_channel: ['YouTube channel', 'border border-gray-400 text-gray-700'],
+  youtube_video: ['YouTube video', 'border border-gray-400 text-gray-700'],
 };
 
 // Marks YouTube sources; RSS feeds, the default, get no badge.
