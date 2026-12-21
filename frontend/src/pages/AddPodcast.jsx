@@ -130,7 +130,7 @@ export default function AddPodcast({ embedded = false }) {
 
   return (
     <div className="max-w-lg">
-      {!embedded && <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase leading-[0.95] tracking-tight mb-6">Add Podcast</h1>}
+      {!embedded && <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase leading-[0.95] tracking-tight mb-6">Add podcast</h1>}
 
       {!preview && !job && (
         <Tabs

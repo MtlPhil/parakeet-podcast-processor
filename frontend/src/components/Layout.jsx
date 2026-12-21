@@ -18,7 +18,7 @@ const NAV_ITEMS = [
 ];
 
 const SETUP_ITEMS = [
-  { to: '/add', label: 'Add Podcast' },
+  { to: '/add', label: 'Add podcast' },
   { to: '/jobs', label: 'Jobs' },
   { to: '/settings', label: 'Settings' },
 ];

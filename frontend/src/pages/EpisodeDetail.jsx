@@ -30,6 +30,7 @@ import { Loading, LoadError } from '../components/PageState';
 import { ArrowLeft } from '../components/Icons';
 
 const TAB_IDS = ['summary', 'transcript', 'posts', 'details'];
+const LANGUAGE_NAMES = { en: 'English', fr: 'French' };
 // Older links say "overview" for what is now the Details tab.
 const TAB_ALIASES = { overview: 'details' };
 
@@ -102,14 +103,14 @@ function Transcript({ episode, transcript, jumpTo, jumpEnd, targetId, targetRef 
     (jumpEnd != null && seg.timestamp_start >= jumpTo && seg.timestamp_start < jumpEnd);
 
   return (
-    <div className="space-y-5 max-w-prose">
+    <div className="space-y-6 max-w-[65ch]">
       {turnsOf(transcript).map((turn) => (
         <section key={turn.segments[0].id}>
-          <p className="text-xs mb-1 flex items-baseline gap-2">
-            {turn.speaker && <span className="font-semibold text-gray-900">{turn.speaker}</span>}
+          <p className="text-sm mb-1 flex items-baseline gap-2">
+            {turn.speaker && <span className="font-semibold text-ink">{turn.speaker}</span>}
             {timeLink(turn.start)}
           </p>
-          <p className="text-[15px] leading-relaxed text-gray-800">
+          <p className="font-read text-[17px] leading-[1.7] text-ink">
             {turn.segments.map((seg) => (
               <span
                 key={seg.id}
@@ -347,7 +348,7 @@ export default function EpisodeDetail() {
               {episode.language && (
                 <>
                   <dt className="font-medium">Language</dt>
-                  <dd>{episode.language}</dd>
+                  <dd>{LANGUAGE_NAMES[episode.language] || episode.language}</dd>
                 </>
               )}
               <dt className="font-medium">{isYouTube ? 'Video' : 'Audio'}</dt>

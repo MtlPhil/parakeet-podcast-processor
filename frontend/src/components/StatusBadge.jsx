@@ -1,10 +1,10 @@
 const COLORS = {
   downloaded: 'border border-gray-400 text-gray-700',
   transcribed: 'border border-gray-400 text-gray-700',
-  processed: 'text-ink',
+  processed: 'border border-gray-400 text-gray-700',
   pending: 'bg-gray-100 text-gray-800',
   running: 'border border-ink text-ink',
-  completed: 'text-gray-700',
+  completed: 'border border-gray-400 text-gray-700',
   failed: 'bg-red-100 text-red-800',
 };
 

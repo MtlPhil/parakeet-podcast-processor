@@ -49,7 +49,7 @@ export default function PodcastList() {
           to="/add"
           className="px-4 py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft"
         >
-          Add Podcast
+          Add podcast
         </Link>
       </div>
 

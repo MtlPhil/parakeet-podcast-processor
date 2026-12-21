@@ -86,8 +86,8 @@ function PostList({ kind, posts }) {
     return (
       <p className="text-gray-600 text-sm">
         {kind === 'blog'
-          ? 'No blog posts yet. Generate New writes one from a day\'s digests on a topic you choose.'
-          : 'No LinkedIn posts yet. Generate New writes one from an episode\'s summary.'}
+          ? 'No blog posts yet. “Write a post” writes one from a day\'s digests on a topic you choose.'
+          : 'No LinkedIn posts yet. “Write a post” writes one from an episode\'s summary.'}
       </p>
     );
   }
@@ -222,7 +222,7 @@ function PostIndex() {
           aria-expanded={showForm}
           className="px-4 py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft"
         >
-          Generate New
+          Write a post
         </button>
       </div>
 

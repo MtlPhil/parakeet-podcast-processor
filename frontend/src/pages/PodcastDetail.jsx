@@ -375,7 +375,7 @@ export default function PodcastDetail() {
       ) : (
         <ul className="border-t-2 border-ink divide-y max-w-4xl">
           {episodes.map((ep) => (
-            <li key={ep.id} className="px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-1">
+            <li key={ep.id} className="py-3 flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-1">
               <Link
                 to={`/episodes/${ep.id}`}
                 className="flex-1 min-w-0 text-[15px] title-link font-medium line-clamp-2"
