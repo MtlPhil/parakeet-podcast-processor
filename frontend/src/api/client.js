@@ -161,11 +161,21 @@ export const exportPodcastTranscripts = (podcastId) =>
 // Summaries
 export const getSummary = (episodeId) =>
   request(`/episodes/${episodeId}/summary`);
-export const getSummaries = (limit) => request(`/summaries${limit ? `?limit=${limit}` : ''}`);
+// The newest summaries: { limit } of them, or those of { since } (a
+// YYYY-MM-DD digest day) and later.
+export const getSummaries = ({ limit, since } = {}) => {
+  const params = new URLSearchParams();
+  if (limit) params.set('limit', limit);
+  if (since) params.set('since', since);
+  const query = params.toString();
+  return request(`/summaries${query ? `?${query}` : ''}`);
+};
 
 // Jobs
 export const getJobs = (activeOnly = false) =>
   request(`/jobs${activeOnly ? '?active_only=true' : ''}`);
+// Failed jobs nothing has superseded since: what needs the owner's attention.
+export const getJobsNeedingAttention = () => request('/jobs?attention=true');
 // A job's Server-Sent Events: its state now and after each change.
 export const jobEventsUrl = (id) => `${BASE}/jobs/${id}/events`;
 export const getJob = (id) => request(`/jobs/${id}`);
@@ -193,7 +203,19 @@ export const createLinkedInPost = (data) =>
   request('/linkedin', { method: 'POST', body: JSON.stringify(data) });
 
 // Search
-export const search = (q) => request(`/search?${new URLSearchParams({ q })}`);
+// A page of search results and how many there are in all: { results, total }.
+// Filters: podcast (an id), after and before (YYYY-MM-DD, included).
+export async function search(q, { podcast, after, before, offset = 0, limit = 20 } = {}) {
+  const params = new URLSearchParams({ q, offset, limit });
+  if (podcast) params.set('podcast_id', podcast);
+  if (after) params.set('after', after);
+  if (before) params.set('before', before);
+  const res = await fetch(`${BASE}/search?${params}`, { headers: { 'Content-Type': 'application/json' } });
+  if (!res.ok) throw await errorFrom(res);
+  const results = await res.json();
+  const total = Number(res.headers.get('X-Total-Count'));
+  return { results, total: Number.isFinite(total) ? total : results.length };
+}
 
 // Ask: questions answered from the library, streamed as Server-Sent Events.
 // Calls onEvent with each event ({ event: 'status' | 'sources' | 'token' |

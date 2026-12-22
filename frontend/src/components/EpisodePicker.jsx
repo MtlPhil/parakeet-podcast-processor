@@ -1,3 +1,4 @@
+import { formatDate } from '../dates';
 // Checkbox list of a source's episodes. Episodes already in the library are
 // shown grayed out and can't be picked, so nothing is added twice.
 export default function EpisodePicker({ episodes, selected, onChange, emptyText }) {
@@ -52,7 +53,7 @@ export default function EpisodePicker({ episodes, selected, onChange, emptyText 
             <span>
               <span className={`block ${ep.in_library ? '' : 'text-gray-900'}`}>{ep.title}</span>
               <span className="block text-xs text-gray-500">
-                {ep.date && new Date(ep.date).toLocaleDateString()}
+                {ep.date && formatDate(ep.date)}
                 {ep.in_library && <>{ep.date && ' · '}In your library</>}
               </span>
             </span>

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   addFeedbackToEval,
   cleanupAudio,
@@ -18,6 +18,7 @@ import {
 import DeleteConfirm from '../components/DeleteConfirm';
 import { Field, inputClass, primaryButton } from '../components/Form';
 import { useMe } from '../hooks/useMe';
+import { formatDate } from '../dates';
 
 // Admins add people on installs with P3's own accounts.
 function AddPerson({ onAdded }) {
@@ -77,6 +78,15 @@ function AddPerson({ onAdded }) {
 }
 
 const pct = (x) => (x == null ? '–' : `${Math.round(x * 100)}%`);
+
+// Ask's search stages in plain words.
+const STAGES = {
+  bm25: 'Keywords',
+  vector: 'Meaning',
+  fused: 'Both combined',
+  reranked: 'Reranked',
+  final: 'Final passages',
+};
 
 // Ask's index, its evaluation runs and the answers people rated.
 function AskQuality() {
@@ -158,23 +168,28 @@ function AskQuality() {
           <table className="text-xs border">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-2 py-1 text-left">Stage ({latest.file})</th>
-                <th className="px-2 py-1">Found in top 12</th>
-                <th className="px-2 py-1">MRR</th>
+                <th className="px-2 py-1 text-left">Search stage</th>
+                <th className="px-2 py-1" title="Recall at 12: the share of questions whose expected passage is among the 12 kept">
+                  Right passage found
+                </th>
+                <th className="px-2 py-1" title="Mean reciprocal rank: 1.00 means the expected passage always comes first">
+                  How high it ranks
+                </th>
               </tr>
             </thead>
             <tbody>
               {['bm25', 'vector', 'fused', 'reranked', 'final'].filter((k) => latest.overall[k]).map((k) => (
                 <tr key={k} className="border-t">
-                  <td className="px-2 py-1">{k}</td>
+                  <td className="px-2 py-1">{STAGES[k]}</td>
                   <td className="px-2 py-1 text-center">{pct(latest.overall[k].recall)}</td>
                   <td className="px-2 py-1 text-center">{latest.overall[k].mrr.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="text-xs text-gray-500 mt-1">
-            {latest.questions} questions, median search {latest.latency?.median?.toFixed?.(1)} s.
+          <p className="text-xs text-gray-600 mt-1">
+            {latest.questions} questions, median search {latest.latency?.median?.toFixed?.(1)} s. From {latest.file}.
+            &ldquo;How high it ranks&rdquo; is 1.00 when the right passage always comes first.
           </p>
         </div>
       )}
@@ -306,79 +321,66 @@ export default function Admin() {
       {!users ? (
         !error && <p className="text-sm text-gray-500">Loading...</p>
       ) : (
-        <div className="bg-white rounded border overflow-x-auto mb-8">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-gray-600">
-              <tr>
-                <th className="text-left px-4 py-2">User</th>
-                <th className="text-left px-4 py-2">Since</th>
-                <th className="text-left px-4 py-2">Role</th>
-                <th className="px-4 py-2" />
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {users.map((u) => (
-                <Fragment key={u.username}>
-                <tr>
-                  <td className="px-4 py-2">
-                    <span className="font-medium text-gray-800">{u.display_name || u.username}</span>
-                    <span className="block text-xs text-gray-500">
-                      {u.username}{u.email && ` · ${u.email}`}
-                    </span>
-                  </td>
-                  <td className="px-4 py-2 text-gray-500">
-                    {u.created_at ? new Date(u.created_at).toLocaleDateString() : '—'}
-                  </td>
-                  <td className="px-4 py-2">
-                    <select
-                      value={u.role}
-                      disabled={busy}
-                      onChange={(e) => changeRole(u.username, e.target.value)}
-                      aria-label={`Role of ${u.username}`}
-                      className="border rounded px-2 py-1 text-sm"
-                    >
-                      <option value="user">User</option>
-                      <option value="admin">Admin</option>
-                    </select>
-                  </td>
-                  <td className="px-4 py-2 text-right space-x-3 whitespace-nowrap">
-                    {authMode === 'local' && (
-                      <button onClick={() => setPassword(u.username)} disabled={busy}
-                        className="text-xs link underline disabled:opacity-50">
-                        Set password
-                      </button>
-                    )}
-                    {u.username !== me.username && (
-                      <button onClick={() => setDeleting(u.username)} disabled={busy}
-                        className="text-xs text-red-700 underline disabled:opacity-50">
-                        Delete user
-                      </button>
-                    )}
-                  </td>
-                </tr>
-                {deleting === u.username && (
-                  <tr>
-                    <td colSpan={4} className="px-4 py-3 bg-red-50 space-y-3">
-                      <p className="text-sm text-gray-700">
-                        Delete {u.username}? This removes their settings, posts and exports, and
-                        any podcasts and episodes nobody else has, with their transcripts and
-                        summaries. It can&apos;t be undone.
-                        {authMode !== 'local' && ' If they sign in again, they start with a new, empty account.'}
-                      </p>
-                      <DeleteConfirm
-                        id={`delete-${u.username}`}
-                        label="Delete user"
-                        onConfirm={() => confirmDelete(u.username)}
-                        onCancel={() => setDeleting(null)}
-                      />
-                    </td>
-                  </tr>
+        <ul className="border-t-2 border-ink divide-y mb-8 max-w-3xl">
+          {users.map((u) => (
+            <li key={u.username} className="py-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <div className="flex-1 min-w-[12rem]">
+                  <span className="font-medium text-gray-900">{u.display_name || u.username}</span>
+                  <span className="block text-xs text-gray-600">
+                    {u.username}
+                    {u.email && ` · ${u.email}`}
+                    {u.created_at && ` · since ${formatDate(u.created_at)}`}
+                  </span>
+                </div>
+                <select
+                  value={u.role}
+                  disabled={busy}
+                  onChange={(e) => changeRole(u.username, e.target.value)}
+                  aria-label={`Role of ${u.username}`}
+                  className="border rounded px-2 py-2 sm:py-1 text-sm bg-white"
+                >
+                  <option value="user">User</option>
+                  <option value="admin">Admin</option>
+                </select>
+                {authMode === 'local' && (
+                  <button
+                    onClick={() => setPassword(u.username)}
+                    disabled={busy}
+                    className="py-2 sm:py-0 text-sm link disabled:opacity-50"
+                  >
+                    Set password
+                  </button>
                 )}
-                </Fragment>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                {u.username !== me.username && (
+                  <button
+                    onClick={() => setDeleting(u.username)}
+                    disabled={busy}
+                    className="py-2 sm:py-0 text-sm text-red-700 underline disabled:opacity-50"
+                  >
+                    Delete user
+                  </button>
+                )}
+              </div>
+              {deleting === u.username && (
+                <div className="mt-3 p-3 bg-red-50 rounded space-y-3">
+                  <p className="text-sm text-gray-700">
+                    Delete {u.username}? This removes their settings, posts and exports, and
+                    any podcasts and episodes nobody else has, with their transcripts and
+                    summaries. It can&apos;t be undone.
+                    {authMode !== 'local' && ' If they sign in again, they start with a new, empty account.'}
+                  </p>
+                  <DeleteConfirm
+                    id={`delete-${u.username}`}
+                    label="Delete user"
+                    onConfirm={() => confirmDelete(u.username)}
+                    onCancel={() => setDeleting(null)}
+                  />
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
 
       {authMode === 'local' && users && (

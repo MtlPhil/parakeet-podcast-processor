@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import { jobLabel } from '../jobLabels';
+import { formatDateTime } from '../dates';
 
 const STATE_STYLES = {
-  running: 'border border-ink text-ink',
-  finished: 'border border-gray-400 text-gray-700',
-  interrupted: 'bg-red-100 text-red-800',
+  running: 'px-2 border border-ink text-ink',
+  finished: 'text-gray-700',
+  interrupted: 'px-2 bg-red-100 text-red-800',
 };
 
 const count = (jobs, type, status) => {
@@ -15,7 +16,6 @@ const count = (jobs, type, status) => {
 export default function DailyRunCard({ run, showEpisodes = true }) {
   if (!run) return null;
   const { jobs } = run;
-  const started = run.started_at ? new Date(run.started_at) : null;
 
   const lines = [
     `${count(jobs, 'fetch')} source${count(jobs, 'fetch') === 1 ? '' : 's'} checked`,
@@ -31,13 +31,11 @@ export default function DailyRunCard({ run, showEpisodes = true }) {
     <div className="border-t-2 border-ink pt-4 mb-6">
       <div className="flex flex-wrap items-center gap-2 mb-2">
         <h2 className="font-display text-xl font-bold uppercase tracking-tight">Last daily run</h2>
-        <span className={`text-xs font-medium px-2 py-0.5 rounded ${STATE_STYLES[run.state] || ''}`}>
+        <span className={`text-xs font-medium py-0.5 rounded ${STATE_STYLES[run.state] || ''}`}>
           {run.state}
         </span>
-        {started && (
-          <span className="text-sm text-gray-600">
-            {started.toLocaleDateString()} {started.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-          </span>
+        {run.started_at && (
+          <span className="text-sm text-gray-600">{formatDateTime(run.started_at)}</span>
         )}
       </div>
       <p className="text-sm text-gray-700">{lines.join(' · ')}</p>

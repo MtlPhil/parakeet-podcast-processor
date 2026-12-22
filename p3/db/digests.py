@@ -297,11 +297,19 @@ class Digests(Library):
         return rows
 
     def get_all_summaries(
-        self, username: Optional[str] = None, limit: Optional[int] = None
+        self,
+        username: Optional[str] = None,
+        limit: Optional[int] = None,
+        since: Optional[date] = None,
     ) -> List[Dict[str, Any]]:
         """Get all summaries, newest first (only a user's, if given; only
-        the ``limit`` most recent, if given)."""
+        those whose digest day is ``since`` or later, if given; only the
+        ``limit`` most recent, if given)."""
         join, params = self._user_episode_join(username)
+        since_sql = ""
+        if since is not None:
+            since_sql = "WHERE s.digest_date >= ?"
+            params = params + [since]
         limit_sql = ""
         if limit is not None:
             limit_sql = "LIMIT ?"
@@ -314,6 +322,7 @@ class Digests(Library):
             JOIN episodes e ON s.episode_id = e.id
             JOIN podcasts p ON e.podcast_id = p.id
             {join}
+            {since_sql}
             ORDER BY s.created_at DESC
             {limit_sql}
         """,

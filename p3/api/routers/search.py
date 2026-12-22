@@ -1,6 +1,9 @@
 """Search across transcripts, summaries and episode titles."""
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from datetime import date, datetime, time
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from p3.api.auth import current_username
 from p3.api.deps import get_db
@@ -59,15 +62,25 @@ def _passage_snippet(chunk: dict, query: str) -> dict:
 
 @router.get("", response_model=list[SearchResult])
 def search(
+    response: Response,
     q: str = Query(...),
     limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    podcast_id: Optional[int] = None,
+    after: Optional[date] = None,
+    before: Optional[date] = None,
     username: str = Depends(current_username),
 ):
     """Episodes in the user's library whose title, summary or transcript
     contains ``q`` (case-insensitive), with up to three matching transcript
     segments each, plus those whose Ask passages hold all of its words in
     any form. Title matches come first, then by how well the best passage
-    matches (BM25), then as ``P3Database.search`` orders them."""
+    matches (BM25), then as ``P3Database.search`` orders them.
+
+    ``podcast_id`` keeps one show's episodes, ``after`` and ``before`` (both
+    included) those published within those days. ``offset`` and ``limit``
+    page through the results; the ``X-Total-Count`` header is how many
+    there are in all."""
     query = q.strip()
     if len(query) < 2:
         raise HTTPException(400, "Search for at least 2 characters")
@@ -91,6 +104,19 @@ def search(
                     "segment_count": 1,
                 }
             )
+    if podcast_id is not None:
+        rows = [r for r in rows if r["podcast_id"] == podcast_id]
+    if after is not None or before is not None:
+        low = datetime.combine(after, time.min) if after else None
+        high = datetime.combine(before, time.max) if before else None
+        rows = [
+            r
+            for r in rows
+            if r["date"] is not None
+            and (low is None or r["date"] >= low)
+            and (high is None or r["date"] <= high)
+        ]
+    response.headers["X-Total-Count"] = str(len(rows))
     order = {row["id"]: n for n, row in enumerate(rows)}
     rows.sort(
         key=lambda r: (
@@ -101,7 +127,7 @@ def search(
     )
 
     results = []
-    for row in rows[:limit]:
+    for row in rows[offset : offset + limit]:
         results.append(
             {
                 "episode_id": row["id"],
