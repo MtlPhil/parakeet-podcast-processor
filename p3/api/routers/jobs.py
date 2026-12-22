@@ -163,15 +163,19 @@ def _retry_plan(db, job):
 @router.get("", response_model=list[JobOut])
 def list_jobs(
     active_only: bool = False,
+    attention: bool = False,
     limit: int | None = None,
     username: str = Depends(current_username),
 ):
     """List the jobs the user started or that concern their podcasts. limit
     is omitted (or <=0) to return all — the frontend filters and paginates
-    client-side."""
+    client-side. ``attention`` keeps the failed jobs nothing has superseded
+    since (``P3Database.jobs_needing_attention``)."""
     db = get_db()
     if active_only:
         return db.get_active_jobs(username)
+    if attention:
+        return db.jobs_needing_attention(username)
     return db.get_recent_jobs(limit=limit, username=username)
 
 

@@ -31,7 +31,7 @@ export function Tabs({ tabs, value, onChange, idPrefix, label, withPanel = true,
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => move(e, i)}
-            className={`px-4 py-2 text-[15px] font-semibold rounded-t whitespace-nowrap ${
+            className={`px-4 py-3 sm:py-2 text-[15px] font-semibold rounded-t whitespace-nowrap ${
               selected ? 'bg-ink text-white' : 'text-gray-600 hover:bg-gray-100 hover:text-ink'
             }`}
           >

@@ -14,13 +14,14 @@ import {
   exportPodcastTranscripts,
 } from '../api/client';
 import SourceBadge from '../components/SourceBadge';
-import ExternalLink from '../components/ExternalLink';
+import Menu, { MenuItem } from '../components/Menu';
 import { useJobPoller } from '../hooks/useJobPoller';
 import StatusBadge from '../components/StatusBadge';
 import JobProgress from '../components/JobProgress';
 import EpisodePicker from '../components/EpisodePicker';
 import { TagChips, TagInput } from '../components/Tags';
-import { ArrowLeft } from '../components/Icons';
+import { ArrowLeft, ArrowUpRight } from '../components/Icons';
+import { formatDate } from '../dates';
 
 const STEP_LABELS = {
   transcribe: 'transcription',
@@ -139,6 +140,7 @@ export default function PodcastDetail() {
     pipeline: episodes.filter((e) => e.status !== 'processed').length,
     transcripts: episodes.filter((e) => ['transcribed', 'processed'].includes(e.status)).length,
   };
+  const latest = episodes.reduce((max, e) => (e.date && (!max || e.date > max) ? e.date : max), null);
 
   const handleExportTranscripts = async () => {
     setBusy(true);
@@ -240,8 +242,13 @@ export default function PodcastDetail() {
         ) : (
           <>
             <h1 className="font-display text-3xl sm:text-4xl font-bold leading-tight text-balance mt-2">{podcast.title}</h1>
-            <ExternalLink href={podcast.rss_url} className="text-sm text-gray-600 break-all" />
-            <div className="flex flex-wrap gap-2 mt-1">
+            {episodes.length > 0 && (
+              <p className="text-sm text-gray-600">
+                {episodes.length} episode{episodes.length === 1 ? '' : 's'}
+                {latest && ` · latest ${formatDate(latest)}`}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2 mt-2">
               <SourceBadge type={podcast.source_type} />
               <TagChips
                 value={podcast.category}
@@ -269,29 +276,29 @@ export default function PodcastDetail() {
             >
               {loadingAvailable ? 'Loading episodes…' : 'Add past episodes'}
             </button>
-            <details className="relative">
-              <summary className="list-none cursor-pointer px-4 py-2 border bg-white text-sm rounded hover:bg-gray-50">
-                More
-              </summary>
-              <div className="absolute z-10 mt-1 w-64 bg-white border rounded shadow-lg py-1 text-sm">
-                <button onClick={startEdit} className="block w-full text-left px-4 py-2 hover:bg-gray-50">
-                  Edit title and tags
-                </button>
-                <button
-                  onClick={handleExportTranscripts}
-                  disabled={busy || eligible.transcripts === 0}
-                  className="block w-full text-left px-4 py-2 hover:bg-gray-50 disabled:opacity-50"
-                >
-                  Export {eligible.transcripts} transcript{eligible.transcripts === 1 ? '' : 's'} (.zip)
-                </button>
-                <button
-                  onClick={handleDelete}
-                  className="block w-full text-left px-4 py-2 text-red-700 hover:bg-red-50"
-                >
-                  Remove from library
-                </button>
-              </div>
-            </details>
+            <Menu>
+              {(close) => (
+                <>
+                  <MenuItem onClick={() => { close(); startEdit(); }}>Edit title and tags</MenuItem>
+                  <MenuItem
+                    onClick={() => { close(); handleExportTranscripts(); }}
+                    disabled={busy || eligible.transcripts === 0}
+                  >
+                    Export {eligible.transcripts} transcript{eligible.transcripts === 1 ? '' : 's'} (.zip)
+                  </MenuItem>
+                  <a
+                    href={podcast.rss_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={close}
+                    className="block px-4 py-2.5 hover:bg-gray-50"
+                  >
+                    Open the source <ArrowUpRight />
+                  </a>
+                  <MenuItem danger onClick={() => { close(); handleDelete(); }}>Remove from library</MenuItem>
+                </>
+              )}
+            </Menu>
           </div>
           {eligible.pipeline > 0 && (
             <div className="flex flex-wrap items-center gap-3 mb-6 text-sm border-2 border-ink rounded p-3">
@@ -301,7 +308,7 @@ export default function PodcastDetail() {
               <button
                 onClick={() => runBulk('pipeline')}
                 disabled={busy}
-                className="px-3 py-1.5 bg-white border border-gray-400 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
+                className="px-3 py-2.5 sm:py-1.5 bg-white border border-gray-400 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
               >
                 Transcribe and summarize all
               </button>
@@ -310,14 +317,14 @@ export default function PodcastDetail() {
                   <button
                     onClick={() => runBulk('transcribe')}
                     disabled={busy}
-                    className="px-3 py-1.5 bg-white border border-gray-400 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
+                    className="px-3 py-2.5 sm:py-1.5 bg-white border border-gray-400 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
                   >
                     Transcribe {eligible.transcribe} only
                   </button>
                   <button
                     onClick={() => runBulk('digest')}
                     disabled={busy}
-                    className="px-3 py-1.5 bg-white border border-gray-400 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
+                    className="px-3 py-2.5 sm:py-1.5 bg-white border border-gray-400 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
                   >
                     Summarize {eligible.digest} transcribed
                   </button>
@@ -384,14 +391,14 @@ export default function PodcastDetail() {
               </Link>
               <div className="flex items-center gap-3 shrink-0 text-sm">
                 <span className="text-gray-600 tabular-nums">
-                  {ep.date ? new Date(ep.date).toLocaleDateString() : '—'}
+                  {ep.date ? formatDate(ep.date) : '—'}
                 </span>
                 {ep.status !== 'processed' && <StatusBadge status={ep.status} />}
                 {ep.status === 'downloaded' && (
                   <button
                     onClick={() => runEpisode(ep, 'transcribe')}
                     disabled={busy}
-                    className="px-2 py-1 -my-1 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
+                    className="px-2 py-2.5 sm:py-1 -my-1 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
                   >
                     Transcribe
                   </button>
@@ -400,7 +407,7 @@ export default function PodcastDetail() {
                   <button
                     onClick={() => runEpisode(ep, 'digest')}
                     disabled={busy}
-                    className="px-2 py-1 -my-1 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
+                    className="px-2 py-2.5 sm:py-1 -my-1 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
                   >
                     Summarize
                   </button>

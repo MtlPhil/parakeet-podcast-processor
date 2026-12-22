@@ -4,6 +4,7 @@ Summaries carry both languages: the English fields and their ``*_fr``
 (Quebec French) counterparts; the frontend picks per the user's language.
 """
 
+from datetime import date
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -30,7 +31,9 @@ def get_episode_summary(episode_id: int, username: str = Depends(current_usernam
 @router.get("/summaries", response_model=list[SummaryOut])
 def list_summaries(
     limit: Optional[int] = Query(None, ge=1, le=100),
+    since: Optional[date] = None,
     username: str = Depends(current_username),
 ):
-    """The user's summaries, newest first; ``limit`` keeps the most recent."""
-    return get_db().get_all_summaries(username, limit=limit)
+    """The user's summaries, newest first; ``since`` keeps those of that
+    digest day or later, ``limit`` the most recent."""
+    return get_db().get_all_summaries(username, limit=limit, since=since)

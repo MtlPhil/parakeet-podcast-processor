@@ -13,9 +13,10 @@ export const useMe = () => useContext(MeContext);
 // page, else the user's setting. 'original' is the episode's own language:
 // French for a French episode, English for any other (digests exist in those
 // two only), and English where there is no single episode.
+// A pick of 'original' (Today's toggle, for a mix of episodes) works the same.
 export const languageOf = (me, picked, episodeLanguage) => {
-  if (picked) return picked;
-  const setting = me?.settings?.language;
+  if (picked && picked !== 'original') return picked;
+  const setting = picked || me?.settings?.language;
   if (setting === 'original') return episodeLanguage === 'fr' ? 'fr' : 'en';
   return setting === 'fr' ? 'fr' : 'en';
 };

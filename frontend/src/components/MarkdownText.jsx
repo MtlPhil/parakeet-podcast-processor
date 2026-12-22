@@ -90,16 +90,20 @@ export default function MarkdownText({
   className = 'space-y-2 text-sm text-gray-700',
   headingClassName = 'font-semibold text-gray-800 pt-1',
   highlightTakeaways = false,
+  // Section titles sit one level under the page heading the text is in:
+  // h3 under an h2 (Today's chapters, the episode page), h4 under an h3.
+  headingLevel = 4,
 }) {
   const all = blocks(text);
+  const opts = { renderText, headingClassName, Heading: `h${headingLevel}` };
   if (highlightTakeaways) {
     return (
       <div className={className}>
         {sections(all).map((section, i) => {
           const body = (
             <>
-              {section.heading && renderBlock(section.heading, 'h', renderText, headingClassName)}
-              {section.blocks.map((block, j) => renderBlock(block, j, renderText, headingClassName))}
+              {section.heading && renderBlock(section.heading, 'h', opts)}
+              {section.blocks.map((block, j) => renderBlock(block, j, opts))}
             </>
           );
           return section.heading && TAKEAWAYS.test(section.heading.text) ? (
@@ -115,17 +119,20 @@ export default function MarkdownText({
   }
   return (
     <div className={className}>
-      {all.map((block, i) => renderBlock(block, i, renderText, headingClassName))}
+      {all.map((block, i) => renderBlock(block, i, opts))}
     </div>
   );
 }
 
-function renderBlock(block, i, renderText, headingClassName) {
+// Paragraphs and list items wrap "pretty": no single word left alone on
+// the last line.
+function renderBlock(block, i, opts) {
+  const { renderText, headingClassName, Heading } = opts;
   if (block.type === 'h') {
     return (
-      <h4 key={i} className={headingClassName}>
+      <Heading key={i} className={headingClassName}>
         {inline(block.text, renderText)}
-      </h4>
+      </Heading>
     );
   }
   if (block.type === 'list') {
@@ -133,12 +140,12 @@ function renderBlock(block, i, renderText, headingClassName) {
     return (
       <List key={i} className={`${block.ordered ? 'list-decimal' : 'list-disc'} pl-5 space-y-1`}>
         {block.items.map((item, j) => (
-          <li key={j}>
+          <li key={j} className="text-pretty">
             {inline(item.text, renderText)}
             {item.children.length > 0 && (
               <ul className="list-[circle] pl-5 mt-1 space-y-1">
                 {item.children.map((child, k) => (
-                  <li key={k}>{inline(child, renderText)}</li>
+                  <li key={k} className="text-pretty">{inline(child, renderText)}</li>
                 ))}
               </ul>
             )}
@@ -147,5 +154,9 @@ function renderBlock(block, i, renderText, headingClassName) {
       </List>
     );
   }
-  return <p key={i}>{inline(block.text, renderText)}</p>;
+  return (
+    <p key={i} className="text-pretty">
+      {inline(block.text, renderText)}
+    </p>
+  );
 }

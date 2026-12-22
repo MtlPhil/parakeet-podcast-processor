@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useMe } from '../hooks/useMe';
 import { logout } from '../api/client';
 
@@ -23,17 +23,56 @@ const SETUP_ITEMS = [
   { to: '/settings', label: 'Settings' },
 ];
 
+// An explicit ink focus ring: the default takes the text colour, which is
+// yellow on the active item and would vanish against the yellow rail.
 const linkClass = ({ isActive }) =>
-  `block mx-2 px-3 py-2 rounded text-[15px] font-medium transition-colors ${
+  `block mx-2 px-3 py-2.5 lg:py-2 rounded text-[15px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
     isActive ? 'bg-ink text-cover' : 'text-ink hover:bg-ink/10'
   }`;
 
-function Wordmark({ className = '' }) {
+function Wordmark({ className = '', onClick }) {
   return (
-    <p className={`font-display font-extrabold uppercase leading-none tracking-tight text-ink ${className}`}>
+    <Link
+      to="/"
+      onClick={onClick}
+      className={`block w-fit font-display font-extrabold uppercase leading-none tracking-tight text-ink ${className}`}
+    >
       Parakeet
-    </p>
+    </Link>
   );
+}
+
+// The phone's top bar slides away while you scroll down to read and comes
+// back as soon as you scroll up. --bar is its height on screen, for the
+// pages' own sticky bars (Today's running head).
+const BAR_HEIGHT = '66px';
+
+function useBarHidden(menuOpen) {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setHidden(y > last && y > 120);
+      last = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+  const shown = !hidden || menuOpen;
+  useEffect(() => {
+    document.documentElement.style.setProperty('--bar', shown ? BAR_HEIGHT : '0px');
+  }, [shown]);
+  return !shown;
 }
 
 const ADMIN_ITEM = { to: '/admin', label: 'Admin' };
@@ -42,6 +81,7 @@ export default function Layout() {
   const [open, setOpen] = useState(false);
   const { me, authMode } = useMe();
   const setupItems = me?.role === 'admin' ? [...SETUP_ITEMS, ADMIN_ITEM] : SETUP_ITEMS;
+  const barHidden = useBarHidden(open);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -82,14 +122,18 @@ export default function Layout() {
         Skip to content
       </a>
       {/* Mobile top bar, with its menu */}
-      <div className="lg:hidden sticky top-0 z-20">
-      <header className="flex items-center justify-between bg-cover text-ink px-4 py-3 border-b-4 border-ink">
-        <Wordmark className="text-2xl" />
+      <div
+        className={`lg:hidden sticky top-0 z-20 transition-transform duration-200 ease-out motion-reduce:transition-none ${
+          barHidden ? '-translate-y-full' : ''
+        }`}
+      >
+      <header className="flex items-center justify-between bg-cover text-ink pl-4 pr-2 py-[9px] border-b-4 border-ink">
+        <Wordmark className="text-2xl" onClick={() => setOpen(false)} />
         <button
           onClick={() => setOpen((v) => !v)}
           aria-label="Toggle navigation"
           aria-expanded={open}
-          className="p-2 -mr-2 rounded hover:bg-ink/10"
+          className="size-11 grid place-items-center rounded hover:bg-ink/10"
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
             {open ? (

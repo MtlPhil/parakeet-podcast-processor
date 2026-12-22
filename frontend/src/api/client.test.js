@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { filenameFromResponse, getMe, getPodcast, updatePodcast } from './client';
+import { filenameFromResponse, getMe, getPodcast, getSummaries, search, updatePodcast } from './client';
 
 const response = (status, body, headers = {}) =>
   new Response(body === undefined ? null : JSON.stringify(body), { status, headers });
@@ -62,5 +62,30 @@ describe('filenameFromResponse', () => {
 
   it('uses the fallback without a header', () => {
     expect(filenameFromResponse(response(200, {}), 'x.md')).toBe('x.md');
+  });
+});
+
+describe('search and summaries', () => {
+  it('sends the filters and reads the total from its header', async () => {
+    const fetch = vi.fn(async () => response(200, [{ episode_id: 1 }], { 'X-Total-Count': '57' }));
+    vi.stubGlobal('fetch', fetch);
+    const page = await search('growth', { podcast: 4, after: '2026-12-01', offset: 20 });
+    expect(page).toEqual({ results: [{ episode_id: 1 }], total: 57 });
+    const url = new URL(fetch.mock.calls[0][0], 'http://x');
+    expect(url.pathname).toBe('/api/search');
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      q: 'growth',
+      offset: '20',
+      limit: '20',
+      podcast_id: '4',
+      after: '2026-12-01',
+    });
+  });
+
+  it('asks for summaries since a day', async () => {
+    const fetch = vi.fn(async () => response(200, []));
+    vi.stubGlobal('fetch', fetch);
+    await getSummaries({ since: '2026-12-20', limit: 100 });
+    expect(fetch.mock.calls[0][0]).toBe('/api/summaries?limit=100&since=2026-12-20');
   });
 });

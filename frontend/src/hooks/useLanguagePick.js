@@ -5,7 +5,7 @@ const KEY = 'p3.language';
 const read = () => {
   try {
     const v = window.localStorage.getItem(KEY);
-    return v === 'en' || v === 'fr' ? v : null;
+    return v === 'en' || v === 'fr' || v === 'original' ? v : null;
   } catch {
     return null;
   }

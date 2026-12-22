@@ -4,6 +4,7 @@ import { allowDeletedEpisode, changeMyPassword, deleteMyAccount, getDeletedEpiso
 import DeleteConfirm from '../components/DeleteConfirm';
 import { Checkbox, Field, inputClass } from '../components/Form';
 import { useMe } from '../hooks/useMe';
+import { formatDate } from '../dates';
 
 // Asks before closing or reloading the page with changes not saved.
 function useUnsavedWarning(dirty) {
@@ -27,7 +28,7 @@ function SaveButton({ saving, saved, dirty, onClick, label }) {
       <button
         onClick={onClick}
         disabled={saving}
-        className="w-full px-4 py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft disabled:opacity-50 font-medium"
+        className="w-full px-4 py-2.5 sm:py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft disabled:opacity-50 font-medium"
       >
         {saving ? 'Saving…' : label}
       </button>
@@ -36,8 +37,10 @@ function SaveButton({ saving, saved, dirty, onClick, label }) {
   );
 }
 
+const PROVIDERS = { ollama: 'Ollama (local)', openai: 'OpenAI', gemini: 'Gemini', anthropic: 'Anthropic (Claude)' };
+
 // The user's own settings. Empty fields fall back to the shared settings,
-// shown as placeholders.
+// named in each field's help.
 function MySettings() {
   const { me, reload } = useMe();
   const [own, setOwn] = useState(me.own_settings);
@@ -73,7 +76,7 @@ function MySettings() {
   return (
     <section id="you" className="space-y-4 scroll-mt-20">
       <h2 className="font-display text-2xl font-bold leading-tight">Your settings</h2>
-      <p className="text-sm text-gray-600">Only you see these. Empty fields use the defaults shown in grey.</p>
+      <p className="text-sm text-gray-600">Only you see these. Leave a field empty to use the default named under it.</p>
 
       <Field label="Language" htmlFor="language" help="Summaries and posts show in this language first; every page can switch to the other.">
         <select id="language" value={own.language || effective.language} onChange={(e) => set('language', e.target.value)} className={inputClass}>
@@ -94,9 +97,9 @@ function MySettings() {
         />
       </Field>
 
-      <Field label="Writing LLM provider" htmlFor="llm-provider" help="Used for your posts and synopses.">
+      <Field label="Writing model" htmlFor="llm-provider" help="The AI model that writes your posts and synopses.">
         <select id="llm-provider" value={own.llm_provider || ''} onChange={(e) => set('llm_provider', e.target.value || null)} className={inputClass}>
-          <option value="">Default ({effective.llm_provider})</option>
+          <option value="">Default: {PROVIDERS[effective.llm_provider] || effective.llm_provider}</option>
           <option value="ollama">Ollama (local)</option>
           <option value="openai">OpenAI</option>
           <option value="gemini">Gemini</option>
@@ -105,16 +108,20 @@ function MySettings() {
       </Field>
 
       {provider === 'gemini' ? (
-        <Field label="Gemini model" htmlFor="gemini-model">
-          <input id="gemini-model" type="text" value={own.gemini_model || ''} onChange={(e) => set('gemini_model', e.target.value)} placeholder={effective.gemini_model || 'Default'} className={inputClass} />
+        <Field label="Gemini model name" htmlFor="gemini-model" help={effective.gemini_model ? `Default: ${effective.gemini_model}` : undefined}>
+          <input id="gemini-model" type="text" value={own.gemini_model || ''} onChange={(e) => set('gemini_model', e.target.value)} className={inputClass} />
         </Field>
       ) : (
-        <Field label="Writing LLM model" htmlFor="llm-model">
-          <input id="llm-model" type="text" value={own.llm_model || ''} onChange={(e) => set('llm_model', e.target.value)} placeholder={effective.llm_model || 'Default'} className={inputClass} />
+        <Field label="Model name" htmlFor="llm-model" help={effective.llm_model ? `Default: ${effective.llm_model}` : undefined}>
+          <input id="llm-model" type="text" value={own.llm_model || ''} onChange={(e) => set('llm_model', e.target.value)} className={inputClass} />
         </Field>
       )}
 
-      <Field label="Max episodes per feed" htmlFor="max-episodes" help="How many of the newest episodes each fetch of your podcasts takes.">
+      <Field
+        label="Episodes per fetch"
+        htmlFor="max-episodes"
+        help={`How many of the newest episodes each fetch of your podcasts takes. Default: ${effective.max_episodes_per_feed}.`}
+      >
         <input
           id="max-episodes"
           type="number"
@@ -122,12 +129,11 @@ function MySettings() {
           max="100"
           value={own.max_episodes_per_feed || ''}
           onChange={(e) => set('max_episodes_per_feed', parseInt(e.target.value) || null)}
-          placeholder={String(effective.max_episodes_per_feed)}
           className={inputClass}
         />
       </Field>
 
-      <h3 id="daily-run" className="text-base font-semibold text-gray-900 pt-4 scroll-mt-20">Daily run</h3>
+      <h3 id="daily-run" className="font-display text-xl font-bold leading-tight pt-4 scroll-mt-20">Daily run</h3>
 
       <Field label="Daily run time" htmlFor="daily-run-time" help="Each day at this time (4:00 unless you change it), P3 fetches your podcasts, then transcribes and summarizes the new episodes. If the computer was asleep, it runs on wake. Clear the time to turn it off.">
         <input id="daily-run-time" type="time" value={own.daily_run_time ?? effective.daily_run_time ?? ''} onChange={(e) => set('daily_run_time', e.target.value)} className={inputClass} />
@@ -335,7 +341,7 @@ function DeletedEpisodes() {
             <span className="text-gray-700 break-words min-w-0">
               {e.title || e.url}
               <span className="block text-xs text-gray-500">
-                {[e.podcast_title, e.deleted_at && new Date(e.deleted_at).toLocaleDateString()]
+                {[e.podcast_title, e.deleted_at && formatDate(e.deleted_at)]
                   .filter(Boolean)
                   .join(' · ')}
               </span>
@@ -408,7 +414,7 @@ function DangerZone() {
 
   return (
     <section id="account" className="border border-red-300 rounded p-4 space-y-3 scroll-mt-20">
-      <h2 className="text-lg font-semibold text-red-800">Delete your account</h2>
+      <h2 className="font-display text-2xl font-bold leading-tight text-red-800">Delete your account</h2>
       <p className="text-sm text-gray-600">
         This removes your settings, your posts and exports, and any podcasts and episodes
         nobody else has, with their transcripts and summaries. It can&apos;t be undone.

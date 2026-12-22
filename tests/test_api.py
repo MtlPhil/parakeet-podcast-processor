@@ -71,6 +71,51 @@ class TestStats:
         assert data["running_jobs"] == 1
         assert data["active_jobs"] == 2
 
+    def test_needs_attention_counts_only_failures_nothing_superseded(self):
+        db = deps.get_db()
+        pid = db.add_podcast("Pod", "http://example.com/rss")
+        eps = [
+            db.add_episode(pid, f"Ep {n}", None, f"http://example.com/{n}.mp3")
+            for n in range(4)
+        ]
+        minute = [0]
+
+        def job(kind, status, error="boom", **ids):
+            jid = db.create_job(kind, **ids)
+            db.update_job(
+                jid, status=status, error=error if status == "failed" else None
+            )
+            minute[0] += 1
+            db.conn.execute(
+                "UPDATE jobs SET created_at = TIMESTAMP '2026-12-01 00:00:00'"
+                " + to_minutes(?) WHERE id = ?",
+                [minute[0], jid],
+            )
+            return jid
+
+        stuck = job("full_pipeline", "failed", episode_id=eps[0])
+        job("transcribe", "failed", episode_id=eps[1])
+        job("full_pipeline", "completed", episode_id=eps[1])  # retried since
+        job("digest", "failed", episode_id=eps[2])
+        db.update_episode_status(eps[2], "processed")  # done another way
+        job(
+            "transcribe",
+            "failed",
+            error="interrupted: server restarted",
+            episode_id=eps[3],
+        )
+        job("fetch", "failed", podcast_id=pid)
+        fetch = job("fetch", "failed", podcast_id=pid)  # the latest fetch counts once
+
+        assert client.get("/api/stats").json()["needs_attention"] == 2
+        ids = {
+            j["id"] for j in client.get("/api/jobs", params={"attention": True}).json()
+        }
+        assert ids == {stuck, fetch}
+        # Someone who follows none of this sees none of it.
+        bob = {"Remote-User": "bob"}
+        assert client.get("/api/stats", headers=bob).json()["needs_attention"] == 0
+
 
 # ------------------------------------------------------------------
 # Podcasts
@@ -1038,6 +1083,19 @@ class TestTranscriptsAndSummaries:
         assert newest["full_summary"] == "Summary 2"
         assert client.get("/api/summaries", params={"limit": 0}).status_code == 422
 
+    def test_list_summaries_since_keeps_that_day_and_later(self):
+        from datetime import date
+
+        db = deps.get_db()
+        pid = db.add_podcast("Pod", "http://example.com/rss")
+        for n, day in enumerate(
+            [date(2026, 12, 18), date(2026, 12, 19), date(2026, 12, 20)]
+        ):
+            eid = db.add_episode(pid, f"Ep {n}", None, f"http://example.com/{n}.mp3")
+            db.add_summary(eid, [], [], [], [], f"Summary {n}", digest_date=day)
+        got = client.get("/api/summaries", params={"since": "2026-12-19"}).json()
+        assert [s["full_summary"] for s in got] == ["Summary 2", "Summary 1"]
+
 
 # ------------------------------------------------------------------
 # Blogs
@@ -1119,6 +1177,35 @@ class TestSearch:
         self._seed()
         (hit,) = client.get("/api/search", params={"q": "GROWTH"}).json()
         assert "growth" in hit["summary_snippet"]
+
+    def test_filters_by_show_and_days_and_pages_with_a_total(self):
+        db = deps.get_db()
+        one = db.add_podcast("One", "http://example.com/one")
+        two = db.add_podcast("Two", "http://example.com/two")
+        days = {}
+        for n, (pid, day) in enumerate(
+            [
+                (one, datetime(2026, 12, 1, 9)),
+                (one, datetime(2026, 12, 10, 9)),
+                (two, datetime(2026, 12, 5, 9)),
+            ]
+        ):
+            days[n] = db.add_episode(
+                pid, f"Growth talk {n}", day, f"http://example.com/{n}"
+            )
+
+        def ids(**params):
+            resp = client.get("/api/search", params={"q": "growth", **params})
+            return int(resp.headers["X-Total-Count"]), {
+                r["episode_id"] for r in resp.json()
+            }
+
+        assert ids() == (3, set(days.values()))
+        assert ids(podcast_id=one) == (2, {days[0], days[1]})
+        assert ids(after="2026-12-05", before="2026-12-10") == (2, {days[1], days[2]})
+        total, page = ids(limit=2)
+        _, rest = ids(limit=2, offset=2)
+        assert total == 3 and len(page) == 2 and len(rest) == 1 and not page & rest
 
     def test_ask_index_ranks_and_folds_accents(self):
         from p3.indexer import index_episode

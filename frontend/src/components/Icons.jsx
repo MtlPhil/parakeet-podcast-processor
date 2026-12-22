@@ -35,3 +35,27 @@ export function Close({ className = 'inline-block align-[-0.125em]' }) {
     </svg>
   );
 }
+
+export function Check({ className = 'inline-block align-[-0.125em]' }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+export function SortOrder({ className = 'inline-block align-[-0.125em]' }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M8 4v16M4.5 7.5L8 4l3.5 3.5M16 20V4M12.5 16.5L16 20l3.5-3.5" />
+    </svg>
+  );
+}
+
+export function ChevronDown({ className = 'inline-block align-[-0.125em]' }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}

@@ -447,3 +447,4 @@ class StatsOut(BaseModel):
     active_jobs: int = 0
     running_jobs: int = 0
     queued_jobs: int = 0
+    needs_attention: int = 0
