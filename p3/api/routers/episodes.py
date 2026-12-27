@@ -22,6 +22,7 @@ from p3.api.tasks.pipeline import (
     task_transcribe,
     task_translate,
 )
+from p3.api.tasks.recommend import queue_recommendations
 from p3.exporter import shown_language
 from p3.mailer import build_synopsis_email, send_email
 
@@ -114,7 +115,9 @@ def refresh_all(
 
 @router.get("/{episode_id}", response_model=EpisodeOut)
 def get_episode(episode_id: int, username: str = Depends(current_username)):
-    return user_episode(get_db(), episode_id, username)
+    db = get_db()
+    episode = user_episode(db, episode_id, username)
+    return {**episode, "liked": episode_id in db.liked_episode_ids(username)}
 
 
 @router.get("/{episode_id}/posts", response_model=list[EpisodePost])
@@ -153,6 +156,37 @@ def delete_episode(episode_id: int, username: str = Depends(current_username)):
     db = get_db()
     user_episode(db, episode_id, username)
     db.hide_episode(username, episode_id)
+    return {"deleted": True}
+
+
+@router.put("/{episode_id}/like", response_model=dict)
+def like_episode(episode_id: int, username: str = Depends(current_username)):
+    """Like an episode, and look for more like it (recommendations)."""
+    db = get_db()
+    user_episode(db, episode_id, username)
+    db.set_liked(username, episode_id, True)
+    return {"liked": True, "job_id": queue_recommendations(db, username)}
+
+
+@router.delete("/{episode_id}/like", response_model=dict)
+def unlike_episode(episode_id: int, username: str = Depends(current_username)):
+    """Take a like back; what was recommended because of it goes too."""
+    db = get_db()
+    user_episode(db, episode_id, username)
+    db.set_liked(username, episode_id, False)
+    return {"liked": False}
+
+
+@router.post("/{episode_id}/dislike", response_model=dict)
+def dislike_episode(episode_id: int, username: str = Depends(current_username)):
+    """Delete an episode the user isn't interested in, as ``delete_episode``
+    does, and keep its title and topics so recommendations avoid its like."""
+    from p3.recommend import taste_text
+
+    db = get_db()
+    episode = user_episode(db, episode_id, username)
+    about = taste_text(episode["title"], db.get_summary_by_episode(episode_id))
+    db.hide_episode(username, episode_id, disliked=about)
     return {"deleted": True}
 
 

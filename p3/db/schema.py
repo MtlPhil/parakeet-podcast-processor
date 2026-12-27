@@ -447,6 +447,19 @@ class Schema(Connection):
             )
         return len(repeated)
 
+    def _likes(self):
+        """Migration 9: when a user liked an episode, kept with their link to
+        it so it goes when the episode leaves their library, and what an
+        episode they disliked was about (``recommend.taste_text``; NULL for a
+        plain delete), so recommendations stay away from its like."""
+        self.conn.execute(
+            "ALTER TABLE user_episodes ADD COLUMN IF NOT EXISTS liked_at TIMESTAMP"
+        )
+        self.conn.execute(
+            "ALTER TABLE user_deleted_episodes ADD COLUMN IF NOT EXISTS "
+            "disliked VARCHAR"
+        )
+
     _MIGRATIONS = (
         _baseline,
         _ask_index,
@@ -456,6 +469,7 @@ class Schema(Connection):
         _citation_flags,
         _speaker_voices,
         _repeated_passages,
+        _likes,
     )
 
     def _resync_sequences(self):

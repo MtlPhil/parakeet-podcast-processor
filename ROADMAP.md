@@ -42,7 +42,8 @@ item, docs updated with each:
    checks a sentence against all its passages together; the answer prompt
    keeps quotation marks for exact words; sponsor reads (passages said
    again in another episode of the same show) are left out of Ask and of
-   the digest.
+   the digest; episodes can be liked or disliked: a dislike removes the
+   episode, likes recommend past episodes of followed shows and new shows.
 2. Next: try Ollama's tool calling against the same comparison. Nothing
    else is unblocked.
 

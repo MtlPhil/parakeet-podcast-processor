@@ -1562,7 +1562,7 @@ def test_migration_8_flags_the_library_already_indexed(tmp_path):
         index_episode(db, _show_episode(db, podcast, n), None)
     # As a database from before migration 8 would be.
     db.conn.execute("UPDATE chunks SET repeated = FALSE")
-    db.conn.execute("DELETE FROM schema_migrations WHERE version = 8")
+    db.conn.execute("DELETE FROM schema_migrations WHERE version >= 8")
     db.close()
     db = P3Database(path)
     try:

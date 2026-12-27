@@ -101,6 +101,9 @@ export const getEpisodes = (params = {}) => {
 };
 export const getEpisode = (id) => request(`/episodes/${id}`);
 export const deleteEpisode = (id) => request(`/episodes/${id}`, { method: 'DELETE' });
+export const likeEpisode = (id) => request(`/episodes/${id}/like`, { method: 'PUT' });
+export const unlikeEpisode = (id) => request(`/episodes/${id}/like`, { method: 'DELETE' });
+export const dislikeEpisode = (id) => request(`/episodes/${id}/dislike`, { method: 'POST' });
 export const translateEpisode = (id) =>
   request(`/episodes/${id}/translate`, { method: 'POST' });
 export const transcribeEpisode = (id) =>
@@ -134,6 +137,11 @@ export const discoverPodcasts = ({ q, genre, country }) => {
   if (genre) params.set('genre', genre);
   return request(`/podcasts/discover?${params}`);
 };
+
+// What the episodes the user liked lead to.
+export const getRecommendations = () => request('/recommendations');
+export const dismissRecommendation = (key) =>
+  request('/recommendations/dismiss', { method: 'POST', body: JSON.stringify({ key }) });
 
 // The user's posts made from an episode.
 export const getEpisodePosts = (episodeId) => request(`/episodes/${episodeId}/posts`);

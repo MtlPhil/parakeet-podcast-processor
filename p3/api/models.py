@@ -96,6 +96,58 @@ class EpisodeOut(BaseModel):
     language: Optional[str] = None
     created_at: Optional[Any] = None
     podcast_title: Optional[str] = None
+    # By this user (filled in for a single episode only).
+    liked: bool = False
+
+
+# ------------------------------------------------------------------
+# Recommendations
+# ------------------------------------------------------------------
+
+
+class LikedEpisode(BaseModel):
+    id: int
+    title: str
+
+
+class RecommendedEpisode(BaseModel):
+    """A past episode of a show the user follows."""
+
+    key: str
+    podcast_id: int
+    podcast_title: str
+    guid: str
+    title: str
+    date: Optional[str] = None
+    description: str = ""
+    because: LikedEpisode
+
+
+class RecommendedPodcast(BaseModel):
+    """A show the user doesn't follow, and the episode that led to it."""
+
+    key: str
+    feed_url: str
+    name: str
+    artwork: Optional[str] = None
+    guid: Optional[str] = None
+    title: str
+    description: str = ""
+    because: LikedEpisode
+
+
+class RecommendationsOut(BaseModel):
+    episodes: List[RecommendedEpisode] = []
+    podcasts: List[RecommendedPodcast] = []
+    likes: int = 0
+    # When they were last worked out; None before the first time.
+    updated_at: Optional[str] = None
+    # The job working them out now, if any.
+    job_id: Optional[str] = None
+
+
+class RecommendationKey(BaseModel):
+    key: str = Field(..., max_length=2000)
 
 
 # ------------------------------------------------------------------
@@ -159,6 +211,8 @@ class SummaryOut(BaseModel):
     episode_title: Optional[str] = None
     podcast_title: Optional[str] = None
     episode_language: Optional[str] = None
+    # The user liked the episode (filled in by the summaries list).
+    liked: bool = False
 
 
 # ------------------------------------------------------------------

@@ -10,6 +10,7 @@ const LABELS = {
   write_linkedin: 'LinkedIn post',
   export: 'Export',
   index: 'Ask index',
+  recommend: 'Recommendations',
   refresh: 'Refresh summaries',
   bulk_add: 'Add podcasts',
   import_feeds: 'Import feeds',

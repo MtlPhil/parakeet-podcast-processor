@@ -13,6 +13,7 @@ from p3.api.tasks.ask import task_index
 from p3.api.tasks.common import _get_settings
 from p3.api.tasks.content import task_export, task_write_linkedin
 from p3.api.tasks.pipeline import queue_step_jobs, task_fetch, task_import_feeds
+from p3.api.tasks.recommend import queue_recommendations
 from p3.database import INTERRUPTED_ERROR
 
 logger = logging.getLogger(__name__)
@@ -224,7 +225,8 @@ def _all_fetches_failed(db, run_id: str) -> bool:
 
 def daily_finish(run_id: str, username: str):
     """Daily run step: mark the run finished, then email the user the run's
-    report if they asked for it, then queue Ask's catch-up index job.
+    report if they asked for it, then queue Ask's catch-up index job and, if
+    they liked episodes, new recommendations.
 
     If no feed could be read, the run is retried in RETRY_MINUTES instead
     (see scheduler.run_if_due), up to MAX_RUN_ATTEMPTS runs a day; the last
@@ -256,6 +258,7 @@ def daily_finish(run_id: str, username: str):
             _schedule_email_retry(db, run_id, username, _unreachable(error))
     finally:
         _queue_index_catch_up(db, username)
+        queue_recommendations(db, username)
 
 
 def _unreachable(error: Exception) -> bool:

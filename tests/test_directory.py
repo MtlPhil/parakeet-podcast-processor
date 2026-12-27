@@ -82,3 +82,29 @@ def test_a_bad_country_falls_back_and_errors_are_named(monkeypatch):
     monkeypatch.setattr(directory.requests, "get", down)
     with pytest.raises(directory.DirectoryError):
         directory.search("x")
+
+
+def test_episode_search_names_the_show_each_is_from(monkeypatch):
+    sent = {}
+
+    def get(url, params=None, timeout=None):
+        sent.update(params)
+        return FakeResponse(
+            {
+                "results": [
+                    {
+                        "feedUrl": "https://feeds.example.com/1",
+                        "collectionName": "Show 1",
+                        "trackName": "Ep",
+                        "episodeGuid": "g1",
+                    },
+                    {"collectionName": "No feed", "trackName": "Ep"},
+                ]
+            }
+        )
+
+    monkeypatch.setattr(directory.requests, "get", get)
+    [episode] = directory.search_episodes("money")
+    assert sent["entity"] == "podcastEpisode" and sent["term"] == "money"
+    assert (episode["name"], episode["title"]) == ("Show 1", "Ep")
+    assert episode["guid"] == "g1" and episode["description"] == ""
