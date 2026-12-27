@@ -214,12 +214,9 @@ export default function AddPodcast({ embedded = false }) {
               placeholder="RSS feed, Apple Podcasts or YouTube link"
               className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ink"
             />
-            <p className="mt-1 text-xs text-gray-500">
-              Paste an RSS feed URL, an Apple Podcasts link, or a YouTube channel, video or
-              playlist URL. You'll be able to pick which episodes to fetch first (YouTube
-              channels list uploads from the last 12 months). Each video of a playlist is
-              added as its own source automatically. YouTube Shorts and livestreams are
-              skipped.
+            <p className="mt-1 text-sm text-gray-600 max-w-prose">
+              You pick which episodes to add next. A playlist adds each video as its own source;
+              Shorts and livestreams are left out.
             </p>
           </div>
           <div>
@@ -287,10 +284,10 @@ export default function AddPodcast({ embedded = false }) {
               className="flex-1 px-4 py-2 bg-ink text-white rounded hover:bg-ink-soft disabled:opacity-50 text-sm font-medium"
             >
               {submitting
-                ? 'Adding...'
+                ? 'Adding…'
                 : selected.size === 0
-                  ? 'Add Without Episodes'
-                  : `Add & Fetch ${selected.size} Episode${selected.size === 1 ? '' : 's'}`}
+                  ? 'Add without episodes'
+                  : `Add with ${selected.size} episode${selected.size === 1 ? '' : 's'}`}
             </button>
           </div>
         </form>

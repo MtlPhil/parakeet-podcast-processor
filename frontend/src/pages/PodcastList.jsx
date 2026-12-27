@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { getPodcasts, deletePodcast } from '../api/client';
+import { getPodcasts } from '../api/client';
 import SourceBadge from '../components/SourceBadge';
 import { TagChips } from '../components/Tags';
 import { SORTS, sortBy } from '../podcastSort';
 import { Loading, LoadError } from '../components/PageState';
+import { formatDate } from '../dates';
+import { SortOrder } from '../components/Icons';
 
 export default function PodcastList() {
   const [podcasts, setPodcasts] = useState(null);
@@ -27,17 +29,6 @@ export default function PodcastList() {
 
   useEffect(() => { load(); }, [load]);
 
-  const handleDelete = async (id, title, count) => {
-    const what = count === 1 ? 'its 1 episode, with its transcript and digest' : count ? `its ${count} episodes, with their transcripts and digests` : 'it';
-    if (!confirm(`Delete "${title}"? This removes ${what} from your library.`)) return;
-    try {
-      await deletePodcast(id);
-      load();
-    } catch (e) {
-      setError(e.message);
-    }
-  };
-
   if (error) return <LoadError message={error} onRetry={() => { setError(null); load(); }} />;
   if (!podcasts) return <Loading />;
 
@@ -47,7 +38,7 @@ export default function PodcastList() {
         <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase leading-[0.95] tracking-tight">Podcasts</h1>
         <Link
           to="/add"
-          className="px-4 py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft"
+          className="px-4 py-2.5 sm:py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft"
         >
           Add podcast
         </Link>
@@ -57,7 +48,7 @@ export default function PodcastList() {
         <p className="text-gray-600">No podcasts yet. Add one from its RSS feed, Apple Podcasts or YouTube link.</p>
       ) : (
         <>
-        <div className="flex items-center gap-2 mb-3 text-xs text-gray-700">
+        <div className="flex flex-wrap items-center gap-2 mb-3 text-sm sm:text-xs text-gray-700">
           <span>Sort by</span>
           <div className="inline-flex rounded border overflow-hidden" role="group" aria-label="Sort by">
             {Object.entries(SORTS).map(([key, { label }]) => (
@@ -66,7 +57,7 @@ export default function PodcastList() {
                 type="button"
                 onClick={() => setSort(key, false)}
                 aria-pressed={sort === key}
-                className={`px-2.5 py-1.5 ${sort === key ? 'bg-ink text-white' : 'bg-white text-gray-700 hover:bg-gray-50'}`}
+                className={`min-h-11 sm:min-h-0 px-3 sm:px-2.5 sm:py-1.5 ${sort === key ? 'bg-ink text-white' : 'bg-white text-gray-700 hover:bg-gray-50'}`}
               >
                 {label}
               </button>
@@ -77,38 +68,33 @@ export default function PodcastList() {
             onClick={() => setSort(sort, !reversed)}
             aria-pressed={reversed}
             title="Reverse the order"
-            className="inline-flex items-center gap-1 rounded border bg-white px-2.5 py-1.5 text-gray-700 hover:bg-gray-50"
+            className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-0 rounded border bg-white px-3 sm:px-2.5 sm:py-1.5 text-gray-700 hover:bg-gray-50"
           >
-            <span aria-hidden="true">⇅</span>
+            <SortOrder />
             {SORTS[sort].orders[reversed ? 1 : 0]}
           </button>
         </div>
         <ul className="grid grid-cols-[minmax(0,1fr)] border-t-2 border-ink divide-y">
           {sorted.map((p) => (
-            <li key={p.id} className="py-4 flex items-center gap-4">
-              <Link to={`/podcasts/${p.id}`} className="flex-1 min-w-0 rounded">
-                <h2 className="font-display text-xl font-bold leading-tight truncate">{p.title}</h2>
+            <li key={p.id}>
+              <Link to={`/podcasts/${p.id}`} className="group block py-4 rounded">
+                <h2 className="font-display text-xl font-bold leading-tight line-clamp-2 group-hover:underline decoration-cover-deep decoration-2 underline-offset-4">
+                  {p.title}
+                </h2>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-gray-600">
                   <SourceBadge type={p.source_type} />
                   <span>{p.episode_count === 1 ? '1 episode' : `${p.episode_count ?? 0} episodes`}</span>
                   {p.latest_episode_at && (
-                    <span>Latest {new Date(p.latest_episode_at).toLocaleDateString()}</span>
+                    <span>Latest {formatDate(p.latest_episode_at)}</span>
                   )}
                   {p.unprocessed_count > 0 && (
                     <span className="text-ink border border-ink px-2 py-0.5 rounded">
-                      {p.unprocessed_count} not processed
+                      {p.unprocessed_count} not summarized yet
                     </span>
                   )}
                   <TagChips value={p.category} className="bg-gray-100 text-gray-700 px-2 py-0.5 rounded" />
                 </div>
               </Link>
-              <button
-                onClick={() => handleDelete(p.id, p.title, p.episode_count)}
-                aria-label={`Delete ${p.title}`}
-                className="shrink-0 px-2 py-1.5 text-sm text-red-700 rounded hover:bg-red-50"
-              >
-                Delete
-              </button>
             </li>
           ))}
         </ul>

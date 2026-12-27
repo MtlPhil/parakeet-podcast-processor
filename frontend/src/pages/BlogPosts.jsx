@@ -15,6 +15,7 @@ import { Tabs, TabPanel } from '../components/Tabs';
 import PostText from '../components/PostText';
 import { LoadError } from '../components/PageState';
 import { ArrowLeft } from '../components/Icons';
+import { formatDate } from '../dates';
 
 const KINDS = { linkedin: 'LinkedIn post', blog: 'Blog post' };
 
@@ -68,10 +69,9 @@ function PostView({ kind, name }) {
   return (
     <article>
       {back}
-      <p className="text-xs font-medium text-gray-600">{KINDS[kind]}</p>
       <h1 className="font-display text-3xl sm:text-4xl font-bold leading-tight text-balance mb-1 max-w-prose">{post.title}</h1>
       <p className="text-sm text-gray-600 mb-5">
-        {post.date}
+        {KINDS[kind]} · {formatDate(post.date)}
         {post.podcast_title && ` · ${post.podcast_title}`}
         {post.final_grade && ` · Grade ${post.final_grade}`}
         {post.final_score && ` (${post.final_score}/100)`}
@@ -92,7 +92,7 @@ function PostList({ kind, posts }) {
     );
   }
   return (
-    <ul className="border-t-2 border-ink divide-y">
+    <ul className="divide-y -mt-3">
       {posts.map((p) => (
         <li key={p.filename}>
           <Link
@@ -101,7 +101,7 @@ function PostList({ kind, posts }) {
           >
             <h3 className="font-display text-xl font-bold leading-tight group-hover:underline decoration-cover-deep decoration-2 underline-offset-4">{p.title}</h3>
             <p className="text-sm text-gray-600 mt-1">
-              {p.date}
+              {formatDate(p.date)}
               {p.podcast_title && ` · ${p.podcast_title}`}
               {p.final_grade && ` · Grade ${p.final_grade}`}
               {p.final_score && ` (${p.final_score}/100)`}
@@ -272,7 +272,7 @@ function PostIndex() {
               </option>
               {episodesForPodcast.map((ep) => (
                 <option key={ep.id} value={ep.id}>
-                  {(ep.date || '').slice(0, 10)} - {ep.title}
+                  {formatDate(ep.date)} · {ep.title}
                 </option>
               ))}
             </select>

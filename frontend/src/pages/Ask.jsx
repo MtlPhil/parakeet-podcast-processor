@@ -15,7 +15,8 @@ import {
 import MarkdownText from '../components/MarkdownText';
 import { useMe } from '../hooks/useMe';
 import { plainText } from '../plainText';
-import { ArrowUpRight } from '../components/Icons';
+import { ArrowUpRight, Close } from '../components/Icons';
+import { formatDate } from '../dates';
 
 const formatTime = (seconds) => {
   if (seconds == null) return '';
@@ -71,7 +72,7 @@ const sourceLine = (s) =>
   [
     s.podcast_title,
     s.episode_title,
-    s.date ? s.date.slice(0, 10) : null,
+    s.date ? formatDate(s.date) : null,
     s.start_s != null
       ? [passageSpeakers(s), formatTime(s.start_s)].filter(Boolean).join(', ')
       : KIND_LABELS[s.kind],
@@ -97,26 +98,28 @@ function Citation({ source, weak, flagged, onFlag }) {
       document.removeEventListener('keydown', close);
     };
   }, [open]);
+  // A footnote number: underlined in the highlighter when its passage backs
+  // the sentence, grey and dotted when it may not, red once flagged.
   const tone = flagged
-    ? 'text-red-800 bg-red-100 hover:bg-red-200'
+    ? 'text-red-700 underline decoration-red-300 hover:bg-red-100'
     : weak
-      ? 'text-gray-700 bg-gray-100 hover:bg-gray-200'
-      : 'text-ink bg-cover hover:bg-cover-deep';
+      ? 'text-gray-600 underline decoration-dotted decoration-gray-400 hover:bg-gray-100'
+      : 'text-ink underline decoration-cover-deep decoration-2 hover:bg-cover';
   return (
-    <span ref={ref} className="relative inline-block">
+    <span ref={ref} className="relative">
       <button
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-label={`Source ${source.n}: ${sourceLine(source)}`}
-        className={`relative align-super text-xs leading-none font-semibold rounded px-1.5 py-0.5 mx-0.5 after:absolute after:-inset-1.5 after:content-[''] ${tone}`}
+        className={`relative align-[0.5em] font-sans text-[0.8em] leading-none font-semibold not-italic underline-offset-2 rounded-sm px-0.5 after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] ${tone}`}
       >
         {source.n}
       </button>
       {open && (
         <span
           role="dialog"
-          className="absolute z-20 left-0 top-full mt-1 w-72 max-w-[80vw] bg-white border border-gray-200 rounded shadow-lg p-3 text-xs text-gray-700 not-italic font-normal block"
+          className="absolute z-20 left-0 top-full mt-2 w-80 max-w-[85vw] bg-white border-2 border-ink rounded p-3 font-sans text-sm leading-normal text-gray-700 not-italic font-normal block"
         >
           <Link to={sourceLink(source)} className="font-medium title-link block break-words">
             {sourceLine(source)}
@@ -157,20 +160,20 @@ function WebCitation({ source }) {
     };
   }, [open]);
   return (
-    <span ref={ref} className="relative inline-block">
+    <span ref={ref} className="relative">
       <button
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-label={`Web source ${source.n}: ${source.site}`}
-        className="align-super text-xs font-semibold rounded px-1 mx-0.5 text-ink border border-gray-400 hover:bg-gray-100"
+        className="relative align-[0.5em] font-sans text-[0.8em] leading-none font-semibold not-italic rounded-sm px-0.5 text-ink underline decoration-gray-400 underline-offset-2 hover:bg-gray-100 after:absolute after:-inset-x-1 after:-inset-y-3 after:content-['']"
       >
         W{source.n}
       </button>
       {open && (
         <span
           role="dialog"
-          className="absolute z-20 left-0 top-full mt-1 w-72 max-w-[80vw] bg-white border border-gray-200 rounded shadow-lg p-3 text-xs text-gray-700 font-normal block"
+          className="absolute z-20 left-0 top-full mt-2 w-80 max-w-[85vw] bg-white border-2 border-ink rounded p-3 font-sans text-sm leading-normal text-gray-700 not-italic font-normal block"
         >
           <a href={source.url} target="_blank" rel="noopener noreferrer" className="font-medium title-link block break-words">
             {source.site}: {source.title} <ArrowUpRight />
@@ -192,8 +195,17 @@ function AnswerText({ text, sources, webSources, weak, flagged, onFlag }) {
   const byNumber = Object.fromEntries((sources || []).map((s) => [s.n, s]));
   const weakNumbers = new Set((weak || []).map((w) => w.n));
   const flags = new Set(flagged || []);
+  const isCitation = (part) => /^\[W?\d+\]$/.test(part || '');
   const withCitations = (run) =>
-    run.split(/(\[W?\d+\])/g).map((part, i) => {
+    run.split(/(\[W?\d+\])/g).map((part, i, parts) => {
+      // "[1][3]" reads as footnotes 1,3.
+      if (part === '' && isCitation(parts[i - 1]) && isCitation(parts[i + 1])) {
+        return (
+          <span key={i} aria-hidden="true" className="align-[0.5em] font-sans text-[0.8em] leading-none">
+            ,
+          </span>
+        );
+      }
       const web = /^\[W(\d+)\]$/.exec(part);
       if (web) {
         const page = byWeb[Number(web[1])];
@@ -216,7 +228,9 @@ function AnswerText({ text, sources, webSources, weak, flagged, onFlag }) {
     <MarkdownText
       text={text}
       renderText={withCitations}
-      className="space-y-3 text-sm text-gray-800 leading-relaxed"
+      headingLevel={3}
+      className="space-y-3 font-read text-[17px] leading-[1.7] text-ink max-w-[65ch]"
+      headingClassName="font-display text-xl font-bold leading-tight pt-3"
     />
   );
 }
@@ -395,7 +409,7 @@ function MentionList({ mentions }) {
         {mentions.list.map((e) => (
           <li key={e.episode_id}>
             <Link to={`/episodes/${e.episode_id}`} className="hover:underline">
-              {e.date || 'undated'} · {e.podcast_title}: {e.episode_title}
+              {e.date ? formatDate(e.date) : 'undated'} · {e.podcast_title}: {e.episode_title}
             </Link>{' '}
             <span className="text-gray-500">({e.passages})</span>
           </li>
@@ -425,7 +439,7 @@ function RelatedList({ related }) {
               className="hover:underline"
               title={e.text}
             >
-              {e.date || 'undated'} · {e.podcast_title}: {e.episode_title}
+              {e.date ? formatDate(e.date) : 'undated'} · {e.podcast_title}: {e.episode_title}
             </Link>
           </li>
         ))}
@@ -433,6 +447,18 @@ function RelatedList({ related }) {
     </div>
   );
 }
+
+// Example questions from your own topics, each a different kind of question.
+const EXAMPLE_FORMS = [
+  (topic) => `What have my podcasts said about ${topic}?`,
+  (topic) => `How often has ${topic} come up, and in which episodes?`,
+  (topic) => `Do the guests agree about ${topic}?`,
+];
+
+// A conversation's title without the opening most questions share, so a
+// list of them reads as their subjects.
+const threadSubject = (title) =>
+  (title || '').replace(/^(what (have|did) (my )?(podcasts|guests|hosts) (said|say) (about|on)\s+)/i, '') || title;
 
 const NOTICES = {
   paused: 'An episode is being transcribed: these are keyword matches only.',
@@ -488,7 +514,7 @@ function AssistantMessage({ message, question }) {
       )}
       {message.weak?.length > 0 && (
         <p className="text-xs text-ink mt-2">
-          {message.weak.length === 1 ? 'One citation (in amber) points' : `${message.weak.length} citations (in amber) point`} to a
+          {message.weak.length === 1 ? 'One citation (grey, dotted) points' : `${message.weak.length} citations (grey, dotted) point`} to a
           passage that may not support its sentence: check it before relying on it.
         </p>
       )}
@@ -769,7 +795,7 @@ export default function Ask() {
   const index = status?.index;
   // Example questions from the user's own recent topics, else generic ones.
   const examples = status?.suggestions?.length
-    ? status.suggestions.map((topic) => `What have my podcasts said about ${topic}?`)
+    ? status.suggestions.slice(0, 3).map((topic, i) => EXAMPLE_FORMS[i % EXAMPLE_FORMS.length](topic))
     : [
         'What did my podcasts say this month about the topic I follow most?',
         'Which guests disagreed with each other, and on what?',
@@ -785,11 +811,11 @@ export default function Ask() {
           <button
             onClick={() => { setParams({}); setShowThreads(false); }}
             disabled={busy}
-            className="px-3 py-1.5 text-sm bg-ink text-white rounded hover:bg-ink-soft disabled:opacity-50 lg:w-full"
+            className="px-3 py-2.5 lg:py-1.5 text-sm bg-ink text-white rounded hover:bg-ink-soft disabled:opacity-50 lg:w-full"
           >
             New question
           </button>
-          <button onClick={() => setShowThreads(!showThreads)} aria-expanded={showThreads} className="lg:hidden text-sm text-gray-700 py-1.5">
+          <button onClick={() => setShowThreads(!showThreads)} aria-expanded={showThreads} className="lg:hidden text-sm text-gray-700 py-2.5">
             {showThreads ? 'Hide' : 'Past'} conversations ({threads.length})
           </button>
         </div>
@@ -800,19 +826,18 @@ export default function Ask() {
                 onClick={() => { setParams({ thread: t.id }); setShowThreads(false); }}
                 disabled={busy}
                 aria-current={t.id === threadId ? 'page' : undefined}
-                className={`flex-1 text-left text-sm truncate px-2 py-1.5 rounded ${t.id === threadId ? 'bg-gray-200 text-gray-900' : 'text-gray-700 hover:bg-gray-100'}`}
+                className={`flex-1 min-w-0 text-left text-sm px-2 py-2 rounded ${t.id === threadId ? 'bg-gray-200 text-gray-900' : 'text-gray-700 hover:bg-gray-100'}`}
                 title={t.title}
               >
-                {t.title}
+                <span className="block line-clamp-2 first-letter:uppercase">{threadSubject(t.title)}</span>
+                <span className="block text-xs text-gray-600">{formatDate(t.updated_at || t.created_at)}</span>
               </button>
               <button
                 onClick={() => removeThread(t.id, t.title)}
-                className="p-1.5 rounded text-gray-500 hover:text-red-700 hover:bg-red-50 lg:opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                className="size-11 lg:size-8 grid place-items-center shrink-0 rounded text-gray-500 hover:text-red-700 hover:bg-red-50 lg:opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                 aria-label={`Delete conversation: ${t.title}`}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-                </svg>
+                <Close />
               </button>
             </li>
           ))}
@@ -887,24 +912,25 @@ export default function Ask() {
         {error && <p role="alert" className="text-sm text-red-700 mb-3">{error}</p>}
 
         <form onSubmit={submit} className="sticky bottom-0 bg-paper pt-2 pb-4 border-t-2 border-ink lg:border-t-0">
-          <div className="flex items-center gap-2 mb-2 text-xs">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2 text-sm sm:text-xs">
             <button
               type="button"
               onClick={() => setShowFilters(!showFilters)}
-              className={`px-2 py-1 rounded border ${activeFilters ? 'border-gray-400 bg-gray-100 text-ink' : 'text-gray-600 hover:bg-gray-100'}`}
+              aria-expanded={showFilters}
+              className={`px-3 sm:px-2 py-2.5 sm:py-1 rounded border ${activeFilters ? 'border-gray-400 bg-gray-100 text-ink' : 'text-gray-600 hover:bg-gray-100'}`}
             >
               {activeFilters ? 'Filters on' : 'Filters'}
             </button>
             {status?.web_search && (
               <label
-                className="flex items-center gap-1 text-gray-600"
+                className="flex items-center gap-2 py-2.5 sm:py-0 text-gray-600"
                 title={
                   status.web_search === 'gemini'
                     ? 'Sends your question to Google Search through Gemini'
                     : 'Sends your question to the SearXNG search server set up for P3'
                 }
               >
-                <input type="checkbox" checked={webOn} onChange={toggleWeb} />
+                <input type="checkbox" checked={webOn} onChange={toggleWeb} className="size-4" />
                 Also search the web
               </label>
             )}
@@ -912,20 +938,20 @@ export default function Ask() {
               <button
                 type="button"
                 onClick={() => setFilters({ podcast: '', after: '', before: '' })}
-                className="text-gray-500 hover:text-gray-800"
+                className="py-2.5 sm:py-0 text-gray-600 hover:text-gray-800"
               >
                 Clear
               </button>
             )}
           </div>
           {showFilters && (
-            <div className="flex flex-wrap items-end gap-3 mb-2 text-xs">
+            <div className="flex flex-wrap items-end gap-3 mb-2 text-sm sm:text-xs">
               <label className="flex flex-col gap-1">
                 Show
                 <select
                   value={filters.podcast}
                   onChange={(e) => setFilters({ ...filters, podcast: e.target.value })}
-                  className="border rounded px-2 py-1 max-w-[16rem]"
+                  className="border rounded px-2 py-2 sm:py-1 max-w-[16rem]"
                 >
                   <option value="">All shows</option>
                   {podcasts.map((p) => (
@@ -935,11 +961,11 @@ export default function Ask() {
               </label>
               <label className="flex flex-col gap-1">
                 From
-                <input type="date" value={filters.after} onChange={(e) => setFilters({ ...filters, after: e.target.value })} className="border rounded px-2 py-1" />
+                <input type="date" value={filters.after} onChange={(e) => setFilters({ ...filters, after: e.target.value })} className="border rounded px-2 py-2 sm:py-1" />
               </label>
               <label className="flex flex-col gap-1">
                 To
-                <input type="date" value={filters.before} onChange={(e) => setFilters({ ...filters, before: e.target.value })} className="border rounded px-2 py-1" />
+                <input type="date" value={filters.before} onChange={(e) => setFilters({ ...filters, before: e.target.value })} className="border rounded px-2 py-2 sm:py-1" />
               </label>
             </div>
           )}

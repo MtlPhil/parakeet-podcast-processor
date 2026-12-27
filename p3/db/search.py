@@ -128,4 +128,5 @@ class Search(Users):
         stats["queued_jobs"] = self.conn.execute(
             "SELECT COUNT(*) FROM jobs WHERE status = 'pending'"
         ).fetchone()[0]
+        stats["needs_attention"] = len(self.jobs_needing_attention(username))
         return stats

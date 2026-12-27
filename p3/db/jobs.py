@@ -199,6 +199,42 @@ class Jobs(Digests):
         ).fetchall()
         return {episode_id: count for episode_id, count in rows}
 
+    def jobs_needing_attention(
+        self, username: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
+        """Failed jobs nothing has superseded, newest first: an episode's
+        transcribe, digest or pipeline job that is its latest such job while
+        the episode is still unprocessed, and a podcast's fetch that is its
+        latest fetch. Failures a server restart caused (INTERRUPTED_ERROR)
+        are left out: resuming redoes that work. Only a user's visible
+        jobs, if given."""
+        condition = """
+            j.status = 'failed'
+            AND j.error IS DISTINCT FROM ?
+            AND (
+                (j.job_type IN ('transcribe', 'digest', 'full_pipeline')
+                 AND e.status <> 'processed'
+                 AND NOT EXISTS (
+                     SELECT 1 FROM jobs later
+                     WHERE later.episode_id = j.episode_id
+                       AND later.job_type IN ('transcribe', 'digest', 'full_pipeline')
+                       AND later.created_at > j.created_at))
+                OR (j.job_type = 'fetch'
+                    AND j.podcast_id IS NOT NULL
+                    AND NOT EXISTS (
+                        SELECT 1 FROM jobs later
+                        WHERE later.job_type = 'fetch'
+                          AND later.podcast_id = j.podcast_id
+                          AND later.created_at > j.created_at))
+            )
+        """
+        where, params = self._jobs_where(condition, username)
+        cursor = self.conn.execute(
+            self._JOBS_SELECT + where + " ORDER BY j.created_at DESC",
+            [INTERRUPTED_ERROR] + params,
+        )
+        return self._fetchall_as_dicts(cursor)
+
     def job_visible_to(self, job_id: str, username: str) -> bool:
         """True if the user started this job or follows its podcast."""
         where, params = self._jobs_where("j.id = ?", username)

@@ -97,3 +97,13 @@
     accent-color: var(--color-ink);
   }
 }
+
+/* Phones: iOS Safari zooms the page into any field set under 16px. Outside
+   the layers so it wins over a field's own text-sm. */
+@media (max-width: 639.98px) {
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}

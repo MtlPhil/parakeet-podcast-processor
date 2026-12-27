@@ -1,22 +1,26 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { getJobs, retryJob, retryFailedJobs, clearJobs, clearFailedJobs } from '../api/client';
+import {
+  getJobs,
+  getJobsNeedingAttention,
+  retryJob,
+  retryFailedJobs,
+  clearJobs,
+  clearFailedJobs,
+} from '../api/client';
 import StatusBadge from '../components/StatusBadge';
 import { Loading, LoadError } from '../components/PageState';
 import { jobLabel } from '../jobLabels';
+import Menu, { MenuItem } from '../components/Menu';
+import { formatDateTime } from '../dates';
 
 const RETRYABLE = ['fetch', 'transcribe', 'digest', 'full_pipeline', 'write_linkedin', 'synopsis', 'write'];
 
-const formatStart = (ts) => {
-  if (!ts) return '—';
-  const d = new Date(ts);
-  if (Number.isNaN(d.getTime())) return '—';
-  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-  return d.toDateString() === new Date().toDateString() ? time : `${d.toLocaleDateString()} ${time}`;
-};
+const formatStart = (ts) => formatDateTime(ts) || '—';
 
 const STATUS_FILTERS = [
   { value: 'all', label: 'All statuses' },
+  { value: 'attention', label: 'Needs attention' },
   { value: 'active', label: 'Active (queued + running)' },
   { value: 'pending', label: 'Queued' },
   { value: 'running', label: 'Running' },
@@ -35,7 +39,7 @@ function pageWindow(current, total) {
     .sort((a, b) => a - b);
 }
 
-const selectClass = 'border rounded px-2 py-1.5 text-sm bg-white';
+const selectClass = 'border rounded px-2 py-2.5 sm:py-1.5 text-sm bg-white';
 
 function Progress({ job }) {
   const pct = Math.round((job.progress || 0) * 100);
@@ -68,6 +72,9 @@ function Target({ job }) {
 
 export default function Jobs() {
   const [jobs, setJobs] = useState(null);
+  // Failed jobs nothing has superseded since (the Today page's "needs your
+  // attention").
+  const [attention, setAttention] = useState(new Set());
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -79,9 +86,10 @@ export default function Jobs() {
 
   const load = useCallback(
     () =>
-      getJobs()
-        .then((j) => {
+      Promise.all([getJobs(), getJobsNeedingAttention()])
+        .then(([j, a]) => {
           setJobs(j);
+          setAttention(new Set(a.map((job) => job.id)));
           setError(null);
         })
         .catch((e) => setError(e.message)),
@@ -145,6 +153,7 @@ export default function Jobs() {
   const filtered = jobs.filter((j) => {
     if (typeFilter !== 'all' && j.job_type !== typeFilter) return false;
     if (statusFilter === 'all') return true;
+    if (statusFilter === 'attention') return attention.has(j.id);
     if (statusFilter === 'active') return j.status === 'pending' || j.status === 'running';
     return j.status === statusFilter;
   });
@@ -157,7 +166,7 @@ export default function Jobs() {
     <button
       onClick={() => handleRetry(job.id)}
       disabled={busy}
-      className="px-2 py-1 -mx-2 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
+      className="px-2 py-2.5 sm:py-1 -mx-2 -my-1 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
     >
       Retry
     </button>
@@ -169,31 +178,29 @@ export default function Jobs() {
         <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase leading-[0.95] tracking-tight">Jobs</h1>
         <div className="flex flex-wrap gap-2">
           {jobs.some((j) => j.status === 'failed') && (
-            <>
-              <button
-                onClick={handleRetryAll}
-                disabled={busy}
-                className="px-3 py-1.5 border bg-white text-sm rounded hover:bg-gray-50 disabled:opacity-50"
-              >
-                Retry all failed
-              </button>
-              <button
-                onClick={handleClearFailed}
-                disabled={busy}
-                className="px-3 py-1.5 border border-red-200 bg-white text-red-700 text-sm rounded hover:bg-red-50 disabled:opacity-50"
-              >
-                Clear failed jobs
-              </button>
-            </>
+            <button
+              onClick={handleRetryAll}
+              disabled={busy}
+              className="px-4 py-2.5 sm:py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft disabled:opacity-50"
+            >
+              Retry all failed
+            </button>
           )}
           {jobs.some((j) => j.status === 'completed' || j.status === 'failed') && (
-            <button
-              onClick={handleClearJobs}
-              disabled={busy}
-              className="px-3 py-1.5 border border-red-200 bg-white text-red-700 text-sm rounded hover:bg-red-50 disabled:opacity-50"
-            >
-              Clear finished jobs
-            </button>
+            <Menu label="Clear" align="right">
+              {(close) => (
+                <>
+                  <MenuItem onClick={() => { close(); handleClearJobs(); }} disabled={busy}>
+                    Clear finished jobs
+                  </MenuItem>
+                  {jobs.some((j) => j.status === 'failed') && (
+                    <MenuItem danger onClick={() => { close(); handleClearFailed(); }} disabled={busy}>
+                      Clear failed jobs
+                    </MenuItem>
+                  )}
+                </>
+              )}
+            </Menu>
           )}
         </div>
       </div>
@@ -252,7 +259,11 @@ export default function Jobs() {
           </div>
 
           {filtered.length === 0 ? (
-            <p className="text-gray-600 text-sm">No jobs match these filters.</p>
+            <p className="text-gray-600 text-sm">
+              {statusFilter === 'attention' && typeFilter === 'all'
+                ? 'Nothing needs your attention: every failure was retried or fixed since.'
+                : 'No jobs match these filters.'}
+            </p>
           ) : (
             <>
               {/* Phones: one block per job. */}
