@@ -8,7 +8,7 @@ export default function ProviderSelect({ id, value, onChange, className = '' }) 
       aria-label={id ? undefined : 'Model'}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={`border rounded-lg px-2 py-1 text-xs text-gray-700 bg-white ${className}`}
+      className={`border rounded px-2 py-1 text-xs text-gray-700 bg-white ${className}`}
     >
       <option value="">Default provider</option>
       <option value="gemini">Gemini</option>

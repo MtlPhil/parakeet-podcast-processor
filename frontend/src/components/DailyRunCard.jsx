@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom';
 import { jobLabel } from '../jobLabels';
 
 const STATE_STYLES = {
-  running: 'bg-blue-100 text-blue-800',
-  finished: 'bg-green-100 text-green-800',
+  running: 'border border-ink text-ink',
+  finished: 'border border-gray-400 text-gray-700',
   interrupted: 'bg-red-100 text-red-800',
 };
 
@@ -12,7 +12,7 @@ const count = (jobs, type, status) => {
   return status ? byStatus[status] || 0 : Object.values(byStatus).reduce((a, b) => a + b, 0);
 };
 
-export default function DailyRunCard({ run }) {
+export default function DailyRunCard({ run, showEpisodes = true }) {
   if (!run) return null;
   const { jobs } = run;
   const started = run.started_at ? new Date(run.started_at) : null;
@@ -28,10 +28,10 @@ export default function DailyRunCard({ run }) {
   if (run.export_message) lines.push('digest exported');
 
   return (
-    <div className="bg-white rounded-lg border p-4 mb-6">
+    <div className="border-t-2 border-ink pt-4 mb-6">
       <div className="flex flex-wrap items-center gap-2 mb-2">
-        <h2 className="text-lg font-semibold text-gray-800">Last daily run</h2>
-        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${STATE_STYLES[run.state] || ''}`}>
+        <h2 className="font-display text-xl font-bold uppercase tracking-tight">Last daily run</h2>
+        <span className={`text-xs font-medium px-2 py-0.5 rounded ${STATE_STYLES[run.state] || ''}`}>
           {run.state}
         </span>
         {started && (
@@ -41,7 +41,7 @@ export default function DailyRunCard({ run }) {
         )}
       </div>
       <p className="text-sm text-gray-700">{lines.join(' · ')}</p>
-      {run.episodes?.length > 0 && (
+      {showEpisodes && run.episodes?.length > 0 && (
         <ul className="mt-3 divide-y border-t">
           {run.episodes.map((e) => (
             <li key={e.id}>
@@ -49,7 +49,7 @@ export default function DailyRunCard({ run }) {
                 to={`/episodes/${e.id}?tab=summary`}
                 className="flex flex-col sm:flex-row sm:items-baseline gap-x-3 py-2 hover:bg-gray-50 rounded"
               >
-                <span className="text-sm font-medium text-blue-700 line-clamp-2">{e.title}</span>
+                <span className="text-sm font-medium title-link line-clamp-2">{e.title}</span>
                 <span className="text-xs text-gray-600 shrink-0">{e.podcast_title}</span>
               </Link>
             </li>

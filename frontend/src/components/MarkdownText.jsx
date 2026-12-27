@@ -45,7 +45,10 @@ function blocks(text) {
     } else if (heading) {
       endParagraph();
       endList();
-      result.push({ type: 'h', text: (heading[1] || heading[2]).replace(/:$/, '') });
+      result.push({
+        type: 'h',
+        text: (heading[1] || heading[2]).replace(/:$/, ''),
+      });
     } else if (item) {
       endParagraph();
       const [, indent, , number, itemText] = item;
@@ -68,42 +71,81 @@ function blocks(text) {
   return result;
 }
 
+// A summary's last section, its takeaways, gets the highlighter.
+const TAKEAWAYS = /^(key\s+)?takeaways?\b|^(points?|idées?)\s+(à retenir|clés)|^à retenir/i;
+
+// Groups the blocks under their headings, so a section can be marked.
+function sections(list) {
+  const result = [{ heading: null, blocks: [] }];
+  list.forEach((block) => {
+    if (block.type === 'h') result.push({ heading: block, blocks: [] });
+    else result[result.length - 1].blocks.push(block);
+  });
+  return result.filter((section) => section.heading || section.blocks.length);
+}
+
 export default function MarkdownText({
   text,
   renderText,
   className = 'space-y-2 text-sm text-gray-700',
+  headingClassName = 'font-semibold text-gray-800 pt-1',
+  highlightTakeaways = false,
 }) {
+  const all = blocks(text);
+  if (highlightTakeaways) {
+    return (
+      <div className={className}>
+        {sections(all).map((section, i) => {
+          const body = (
+            <>
+              {section.heading && renderBlock(section.heading, 'h', renderText, headingClassName)}
+              {section.blocks.map((block, j) => renderBlock(block, j, renderText, headingClassName))}
+            </>
+          );
+          return section.heading && TAKEAWAYS.test(section.heading.text) ? (
+            <div key={i} className="highlight -mx-3 px-3 py-2 rounded space-y-2">
+              {body}
+            </div>
+          ) : (
+            <Fragment key={i}>{body}</Fragment>
+          );
+        })}
+      </div>
+    );
+  }
   return (
     <div className={className}>
-      {blocks(text).map((block, i) => {
-        if (block.type === 'h') {
-          return (
-            <h4 key={i} className="font-semibold text-gray-800 pt-1">
-              {inline(block.text, renderText)}
-            </h4>
-          );
-        }
-        if (block.type === 'list') {
-          const List = block.ordered ? 'ol' : 'ul';
-          return (
-            <List key={i} className={`${block.ordered ? 'list-decimal' : 'list-disc'} pl-5 space-y-1`}>
-              {block.items.map((item, j) => (
-                <li key={j}>
-                  {inline(item.text, renderText)}
-                  {item.children.length > 0 && (
-                    <ul className="list-[circle] pl-5 mt-1 space-y-1">
-                      {item.children.map((child, k) => (
-                        <li key={k}>{inline(child, renderText)}</li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </List>
-          );
-        }
-        return <p key={i}>{inline(block.text, renderText)}</p>;
-      })}
+      {all.map((block, i) => renderBlock(block, i, renderText, headingClassName))}
     </div>
   );
+}
+
+function renderBlock(block, i, renderText, headingClassName) {
+  if (block.type === 'h') {
+    return (
+      <h4 key={i} className={headingClassName}>
+        {inline(block.text, renderText)}
+      </h4>
+    );
+  }
+  if (block.type === 'list') {
+    const List = block.ordered ? 'ol' : 'ul';
+    return (
+      <List key={i} className={`${block.ordered ? 'list-decimal' : 'list-disc'} pl-5 space-y-1`}>
+        {block.items.map((item, j) => (
+          <li key={j}>
+            {inline(item.text, renderText)}
+            {item.children.length > 0 && (
+              <ul className="list-[circle] pl-5 mt-1 space-y-1">
+                {item.children.map((child, k) => (
+                  <li key={k}>{inline(child, renderText)}</li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </List>
+    );
+  }
+  return <p key={i}>{inline(block.text, renderText)}</p>;
 }

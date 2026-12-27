@@ -24,7 +24,7 @@ export default function PostText({ kind, text }) {
         <button
           type="button"
           onClick={copy}
-          className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          className="px-3 py-1.5 text-sm bg-ink text-white rounded hover:bg-ink-soft"
         >
           {kind === 'blog' ? 'Copy Markdown' : 'Copy for LinkedIn'}
         </button>

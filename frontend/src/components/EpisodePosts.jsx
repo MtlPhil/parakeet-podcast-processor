@@ -29,7 +29,7 @@ export default function EpisodePosts({ episodeId, language }) {
       {posts.map((p) => {
         const french = language === 'fr' && p.content_fr;
         return (
-          <li key={`${p.kind}/${p.filename}`} className="border border-gray-200 rounded-lg p-3">
+          <li key={`${p.kind}/${p.filename}`} className="border border-gray-200 rounded p-3">
             <button
               onClick={() => setOpen(open === p.filename ? null : p.filename)}
               className="w-full text-left flex flex-wrap items-baseline gap-2"
@@ -53,7 +53,7 @@ export default function EpisodePosts({ episodeId, language }) {
                 <PostText kind={p.kind} text={french ? p.content_fr : p.content} />
                 <Link
                   to={`/blogs/${p.kind === 'blog' ? 'blog' : 'linkedin'}/${encodeURIComponent(p.filename.replace(/\.md$/, ''))}`}
-                  className="inline-block mt-3 text-sm text-blue-700 hover:underline"
+                  className="inline-block mt-3 text-sm link hover:underline"
                 >
                   Open on its own page
                 </Link>

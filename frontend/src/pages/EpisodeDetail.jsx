@@ -27,12 +27,15 @@ import SpeakerNames from '../components/SpeakerNames';
 import EpisodePosts from '../components/EpisodePosts';
 import { Tabs, TabPanel } from '../components/Tabs';
 import { Loading, LoadError } from '../components/PageState';
+import { ArrowLeft } from '../components/Icons';
 
 const TAB_IDS = ['summary', 'transcript', 'posts', 'details'];
+const LANGUAGE_NAMES = { en: 'English', fr: 'French' };
 // Older links say "overview" for what is now the Details tab.
 const TAB_ALIASES = { overview: 'details' };
 
-const READING = 'space-y-3 text-[15px] leading-relaxed text-gray-800 max-w-prose';
+const READING = 'space-y-3 font-read text-[17px] leading-[1.7] text-ink max-w-[65ch]';
+const READING_HEADING = 'font-display text-xl font-bold leading-tight pt-3';
 const CHIP = 'bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded';
 // A new paragraph at least this often when the transcript has no speakers.
 const PARAGRAPH_SECONDS = 60;
@@ -78,7 +81,7 @@ function Transcript({ episode, transcript, jumpTo, jumpEnd, targetId, targetRef 
           href={`${episode.url}&t=${Math.floor(seconds)}s`}
           target="_blank"
           rel="noreferrer"
-          className="tabular-nums text-gray-600 hover:text-blue-700 hover:underline"
+          className="tabular-nums text-gray-600 hover:underline"
           aria-label={`Watch from ${label}`}
         >
           {label}
@@ -88,7 +91,7 @@ function Transcript({ episode, transcript, jumpTo, jumpEnd, targetId, targetRef 
     return (
       <Link
         to={`?t=${Math.floor(seconds)}`}
-        className="tabular-nums text-gray-600 hover:text-blue-700 hover:underline"
+        className="tabular-nums text-gray-600 hover:underline"
         aria-label={`Link to ${label}`}
       >
         {label}
@@ -100,19 +103,19 @@ function Transcript({ episode, transcript, jumpTo, jumpEnd, targetId, targetRef 
     (jumpEnd != null && seg.timestamp_start >= jumpTo && seg.timestamp_start < jumpEnd);
 
   return (
-    <div className="space-y-5 max-w-prose">
+    <div className="space-y-6 max-w-[65ch]">
       {turnsOf(transcript).map((turn) => (
         <section key={turn.segments[0].id}>
-          <p className="text-xs mb-1 flex items-baseline gap-2">
-            {turn.speaker && <span className="font-semibold text-gray-900">{turn.speaker}</span>}
+          <p className="text-sm mb-1 flex items-baseline gap-2">
+            {turn.speaker && <span className="font-semibold text-ink">{turn.speaker}</span>}
             {timeLink(turn.start)}
           </p>
-          <p className="text-[15px] leading-relaxed text-gray-800">
+          <p className="font-read text-[17px] leading-[1.7] text-ink">
             {turn.segments.map((seg) => (
               <span
                 key={seg.id}
                 ref={seg.id === targetId ? targetRef : null}
-                className={highlighted(seg) ? 'bg-yellow-100 rounded' : undefined}
+                className={highlighted(seg) ? 'bg-cover-wash rounded' : undefined}
               >
                 {seg.text}{' '}
               </span>
@@ -250,16 +253,16 @@ export default function EpisodeDetail() {
 
   return (
     <div>
-      <Link to={`/podcasts/${episode.podcast_id}`} className="text-sm text-blue-700 hover:underline">
-        &larr; {episode.podcast_title}
+      <Link to={`/podcasts/${episode.podcast_id}`} className="text-sm link hover:underline">
+        <ArrowLeft /> {episode.podcast_title}
       </Link>
-      <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mt-2 max-w-3xl text-balance">{title}</h1>
+      <h1 className="font-display text-3xl sm:text-4xl font-bold leading-tight text-balance mt-2 max-w-3xl">{title}</h1>
       {subtitle && <p className="text-base text-gray-700 mt-1 max-w-3xl">{subtitle}</p>}
       <p className="text-sm text-gray-600 mt-2 mb-5 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span>{episode.date ? new Date(episode.date).toLocaleDateString() : 'Unknown date'}</span>
         {!processed && <StatusBadge status={episode.status} />}
         {/^https?:\/\//i.test(episode.url || '') && (
-          <a href={episode.url} target="_blank" rel="noreferrer" className="text-blue-700 hover:underline">
+          <a href={episode.url} target="_blank" rel="noreferrer" className="link hover:underline">
             {isYouTube ? 'Watch on YouTube' : 'Listen to the original'}
           </a>
         )}
@@ -272,9 +275,9 @@ export default function EpisodeDetail() {
               <li key={label} className="flex items-center gap-2">
                 <span
                   aria-hidden="true"
-                  className={`w-3 h-3 rounded-full ${done ? 'bg-green-600' : 'bg-gray-300'}`}
+                  className={`w-3 h-3 rounded-full ${done ? 'bg-ink' : 'border-2 border-gray-400'}`}
                 />
-                <span className={`text-sm ${done ? 'text-green-800 font-medium' : 'text-gray-600'}`}>
+                <span className={`text-sm ${done ? 'text-ink font-medium' : 'text-gray-600'}`}>
                   {label}
                   <span className="sr-only">{done ? ' (done)' : ' (not yet)'}</span>
                 </span>
@@ -288,14 +291,14 @@ export default function EpisodeDetail() {
                 <button
                   onClick={() => start(() => runPipeline(id))}
                   disabled={isPolling}
-                  className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                  className="px-4 py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft disabled:opacity-50"
                 >
                   Transcribe and summarize
                 </button>
                 <button
                   onClick={() => start(() => transcribeEpisode(id))}
                   disabled={isPolling}
-                  className="px-4 py-2 border bg-white text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                  className="px-4 py-2 border bg-white text-sm rounded hover:bg-gray-50 disabled:opacity-50"
                 >
                   Transcribe only
                 </button>
@@ -305,7 +308,7 @@ export default function EpisodeDetail() {
               <button
                 onClick={() => start(() => digestEpisode(id))}
                 disabled={isPolling}
-                className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft disabled:opacity-50"
               >
                 Summarize
               </button>
@@ -345,7 +348,7 @@ export default function EpisodeDetail() {
               {episode.language && (
                 <>
                   <dt className="font-medium">Language</dt>
-                  <dd>{episode.language}</dd>
+                  <dd>{LANGUAGE_NAMES[episode.language] || episode.language}</dd>
                 </>
               )}
               <dt className="font-medium">{isYouTube ? 'Video' : 'Audio'}</dt>
@@ -365,7 +368,7 @@ export default function EpisodeDetail() {
               <button
                 onClick={handleDelete}
                 disabled={isPolling}
-                className="mt-3 px-4 py-2 border border-red-300 bg-white text-red-700 text-sm rounded-lg hover:bg-red-50 disabled:opacity-50"
+                className="mt-3 px-4 py-2 border border-red-300 bg-white text-red-700 text-sm rounded hover:bg-red-50 disabled:opacity-50"
               >
                 Delete episode
               </button>
@@ -383,7 +386,7 @@ export default function EpisodeDetail() {
               <div className="mb-4">
                 <button
                   onClick={() => downloadTranscript(id).catch((e) => setError(e.message))}
-                  className="px-3 py-1.5 border bg-white text-gray-800 text-sm rounded-lg hover:bg-gray-50"
+                  className="px-3 py-1.5 border bg-white text-gray-800 text-sm rounded hover:bg-gray-50"
                 >
                   Download transcript (.md)
                 </button>
@@ -412,7 +415,7 @@ export default function EpisodeDetail() {
                 <button
                   onClick={handleGenerateLinkedin}
                   disabled={isPolling}
-                  className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                  className="px-3 py-1.5 bg-ink text-white text-sm rounded hover:bg-ink-soft disabled:opacity-50"
                 >
                   Write a LinkedIn post
                 </button>
@@ -438,7 +441,7 @@ export default function EpisodeDetail() {
                     <button
                       onClick={() => start(() => translateEpisode(id))}
                       disabled={isPolling}
-                      className="px-3 py-1 border bg-white text-xs rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                      className="px-3 py-1 border bg-white text-xs rounded hover:bg-gray-50 disabled:opacity-50"
                     >
                       Translate to French
                     </button>
@@ -448,17 +451,22 @@ export default function EpisodeDetail() {
 
               {text('full_summary') && (
                 <section>
-                  <h2 className="text-lg font-semibold text-gray-900 mb-2">{fr ? 'Résumé' : 'Summary'}</h2>
-                  <MarkdownText text={text('full_summary')} className={READING} />
+                  <h2 className="sr-only">{fr ? 'Résumé' : 'Summary'}</h2>
+                  <MarkdownText
+                    text={text('full_summary')}
+                    className={READING}
+                    headingClassName={READING_HEADING}
+                    highlightTakeaways
+                  />
                 </section>
               )}
 
               {summary.quotes?.length > 0 && (
                 <section>
-                  <h2 className="text-lg font-semibold text-gray-900 mb-2">{fr ? 'Citations' : 'Notable quotes'}</h2>
-                  <div className="space-y-3 max-w-prose">
+                  <h2 className="font-display text-2xl font-bold leading-tight mb-2">{fr ? 'Citations' : 'Notable quotes'}</h2>
+                  <div className="space-y-4 max-w-[65ch]">
                     {summary.quotes.map((q, i) => (
-                      <blockquote key={i} className="border-l-2 border-gray-300 pl-4 text-[15px] leading-relaxed text-gray-700 italic">
+                      <blockquote key={i} className="border-l-4 border-ink pl-4 font-read text-[17px] leading-[1.7] text-ink italic">
                         {q}
                       </blockquote>
                     ))}
@@ -474,7 +482,7 @@ export default function EpisodeDetail() {
                   ].map(([field, heading]) =>
                     text(field)?.length > 0 ? (
                       <div key={field}>
-                        <h2 className="text-sm font-semibold text-gray-900 mb-2">{heading}</h2>
+                        <h2 className="font-display text-lg font-bold uppercase tracking-tight mb-2">{heading}</h2>
                         <ul className="flex flex-wrap gap-2">
                           {text(field).map((t, i) => <li key={i} className={CHIP}>{t}</li>)}
                         </ul>
@@ -483,7 +491,7 @@ export default function EpisodeDetail() {
                   )}
                   {summary.startups?.length > 0 && (
                     <div>
-                      <h2 className="text-sm font-semibold text-gray-900 mb-2">
+                      <h2 className="font-display text-lg font-bold uppercase tracking-tight mb-2">
                         {fr ? 'Entreprises mentionnées' : 'Companies mentioned'}
                       </h2>
                       <ul className="flex flex-wrap gap-2">
@@ -498,12 +506,12 @@ export default function EpisodeDetail() {
                 {text('long_summary') ? (
                   <>
                     <div className="flex flex-wrap items-center gap-2 mb-2">
-                      <h2 className="text-lg font-semibold text-gray-900">
+                      <h2 className="font-display text-2xl font-bold leading-tight">
                         {fr ? 'Synopsis (notes d’étude)' : 'Synopsis (study notes)'}
                       </h2>
                       <EmailSynopsis episodeId={id} language={language} />
                     </div>
-                    <MarkdownText text={text('long_summary')} className={READING} />
+                    <MarkdownText text={text('long_summary')} className={READING} headingClassName={READING_HEADING} />
                   </>
                 ) : (
                   <div className="flex flex-wrap items-center gap-2 text-sm text-gray-700">
@@ -511,7 +519,7 @@ export default function EpisodeDetail() {
                     <button
                       onClick={() => start(() => generateSynopsis(id, { provider: synopsisProvider || undefined }))}
                       disabled={isPolling}
-                      className="px-3 py-1.5 border bg-white rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                      className="px-3 py-1.5 border bg-white rounded hover:bg-gray-50 disabled:opacity-50"
                     >
                       Write a synopsis
                     </button>

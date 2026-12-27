@@ -20,7 +20,7 @@ function Highlight({ text, query }) {
   let i = 0;
   for (let pos = lower.indexOf(q); pos !== -1; pos = lower.indexOf(q, i)) {
     if (pos > i) parts.push(text.slice(i, pos));
-    parts.push(<mark key={pos} className="bg-yellow-200 rounded px-0.5">{text.slice(pos, pos + q.length)}</mark>);
+    parts.push(<mark key={pos} className="bg-cover rounded px-0.5">{text.slice(pos, pos + q.length)}</mark>);
     i = pos + q.length;
   }
   parts.push(text.slice(i));
@@ -56,10 +56,10 @@ export default function Search() {
 
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">Search</h1>
+      <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase leading-[0.95] tracking-tight mb-2">Search</h1>
       <p className="text-sm text-gray-600 mb-4">
         Finds the exact words in episode titles, summaries and transcripts. To ask a question
-        instead, use <Link to="/ask" className="text-blue-700 hover:underline">Ask</Link>.
+        instead, use <Link to="/ask" className="link hover:underline">Ask</Link>.
       </p>
 
       <form onSubmit={submit} role="search" className="flex gap-2 mb-6">
@@ -71,12 +71,12 @@ export default function Search() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Search transcripts, summaries and episode titles"
-          className="flex-1 min-w-0 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="flex-1 min-w-0 border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ink"
         />
         <button
           type="submit"
           disabled={input.trim().length < 2}
-          className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          className="px-4 py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft disabled:opacity-50"
         >
           Search
         </button>
@@ -92,10 +92,10 @@ export default function Search() {
         </p>
       )}
 
-      <div className="space-y-4">
+      <div className="border-b">
         {results?.map((r) => (
-          <div key={r.episode_id} className="bg-white border rounded-lg p-4">
-            <Link to={`/episodes/${r.episode_id}`} className="font-medium text-blue-700 hover:underline">
+          <div key={r.episode_id} className="py-5 border-t-2 border-ink">
+            <Link to={`/episodes/${r.episode_id}`} className="font-display text-xl font-bold leading-tight title-link">
               <Highlight text={r.episode_title} query={query} />
             </Link>
             <p className="text-xs text-gray-600 mt-0.5">
@@ -118,7 +118,7 @@ export default function Search() {
                     {seg.start != null ? (
                       <Link
                         to={`/episodes/${r.episode_id}?t=${Math.floor(seg.start)}`}
-                        className="text-xs text-blue-700 hover:underline tabular-nums shrink-0 pt-0.5 w-12"
+                        className="text-xs link hover:underline tabular-nums shrink-0 pt-0.5 w-12"
                         aria-label={`Open the transcript at ${formatTime(seg.start)}`}
                       >
                         {formatTime(seg.start)}

@@ -1,13 +1,13 @@
 // Small form building blocks shared by the sign-in and setup pages.
 
 export const inputClass =
-  'w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
+  'w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ink';
 
 export const primaryButton =
-  'px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50 font-medium';
+  'px-4 py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft disabled:opacity-50 font-medium';
 
 export const secondaryButton =
-  'px-4 py-2 border text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50';
+  'px-4 py-2 border text-sm rounded hover:bg-gray-50 disabled:opacity-50';
 
 export function Field({ label, htmlFor, help, children }) {
   return (
@@ -40,8 +40,8 @@ export function Choice({ name, value, current, onChange, title, children }) {
   const selected = value === current;
   return (
     <label
-      className={`block border rounded-lg p-3 cursor-pointer ${
-        selected ? 'border-blue-500 bg-blue-50' : 'hover:bg-gray-50'
+      className={`block border rounded p-3 cursor-pointer ${
+        selected ? 'border-ink bg-gray-100' : 'hover:bg-gray-50'
       }`}
     >
       <div className="flex items-start gap-3">

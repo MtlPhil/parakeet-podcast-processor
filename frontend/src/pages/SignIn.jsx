@@ -4,11 +4,11 @@ import { Field, Message, inputClass, primaryButton } from '../components/Form';
 
 function Card({ title, subtitle, children }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
-      <div className="w-full max-w-sm bg-white rounded-xl shadow p-6 space-y-4">
+    <div className="min-h-screen flex items-center justify-center bg-cover p-4">
+      <div className="w-full max-w-sm bg-paper rounded border-2 border-ink p-6 space-y-4">
         <div>
-          <p className="text-xs font-semibold tracking-wide text-blue-600">P3 · Podcast Processor</p>
-          <h1 className="text-xl font-bold text-gray-900 mt-1">{title}</h1>
+          <p className="font-display text-2xl font-extrabold uppercase leading-none">Parakeet</p>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold leading-tight text-balance mt-1">{title}</h1>
           {subtitle && <p className="text-sm text-gray-500 mt-1">{subtitle}</p>}
         </div>
         {children}

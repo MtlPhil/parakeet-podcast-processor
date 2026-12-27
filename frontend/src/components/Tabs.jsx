@@ -16,7 +16,7 @@ export function Tabs({ tabs, value, onChange, idPrefix, label, withPanel = true,
     refs.current[tab.id]?.focus();
   };
   return (
-    <div role="tablist" aria-label={label} className={`flex gap-1 border-b overflow-x-auto ${className}`}>
+    <div role="tablist" aria-label={label} className={`flex gap-1 border-b-2 border-ink overflow-x-auto ${className}`}>
       {tabs.map((tab, i) => {
         const selected = tab.id === value;
         return (
@@ -31,10 +31,8 @@ export function Tabs({ tabs, value, onChange, idPrefix, label, withPanel = true,
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => move(e, i)}
-            className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px whitespace-nowrap ${
-              selected
-                ? 'border-blue-600 text-blue-700'
-                : 'border-transparent text-gray-600 hover:text-gray-900'
+            className={`px-4 py-2 text-[15px] font-semibold rounded-t whitespace-nowrap ${
+              selected ? 'bg-ink text-white' : 'text-gray-600 hover:bg-gray-100 hover:text-ink'
             }`}
           >
             {tab.label}

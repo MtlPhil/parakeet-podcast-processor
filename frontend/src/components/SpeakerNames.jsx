@@ -41,7 +41,7 @@ export default function SpeakerNames({ episodeId, canEdit, onRenamed }) {
       <p className="text-xs font-semibold text-gray-500 mb-1">Speakers</p>
       <ul className="flex flex-wrap gap-2">
         {speakers.map((s) => (
-          <li key={s.label} className="flex items-center gap-1 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1">
+          <li key={s.label} className="flex items-center gap-1 bg-gray-50 border border-gray-200 rounded px-2 py-1">
             {editing === s.label ? (
               <form
                 onSubmit={(e) => {
@@ -59,7 +59,7 @@ export default function SpeakerNames({ episodeId, canEdit, onRenamed }) {
                   aria-label={`Name for ${s.shown}`}
                   className="border border-gray-300 rounded px-1 py-0.5 text-sm w-44"
                 />
-                <button type="submit" disabled={saving} className="text-xs text-blue-600 hover:underline">
+                <button type="submit" disabled={saving} className="text-xs link hover:underline">
                   Save
                 </button>
                 <button type="button" onClick={() => setEditing(null)} className="text-xs text-gray-500 hover:underline">
@@ -76,7 +76,7 @@ export default function SpeakerNames({ episodeId, canEdit, onRenamed }) {
                       setEditing(s.label);
                       setDraft(s.name || '');
                     }}
-                    className="text-xs text-blue-600 hover:underline ml-1"
+                    className="text-xs link hover:underline ml-1"
                   >
                     Rename
                   </button>
@@ -86,7 +86,7 @@ export default function SpeakerNames({ episodeId, canEdit, onRenamed }) {
           </li>
         ))}
       </ul>
-      {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
+      {error && <p className="text-xs text-red-700 mt-1">{error}</p>}
     </div>
   );
 }

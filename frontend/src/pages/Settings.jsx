@@ -23,11 +23,11 @@ function useUnsavedWarning(dirty) {
 function SaveButton({ saving, saved, dirty, onClick, label }) {
   return (
     <div className={dirty ? 'sticky bottom-0 z-10 -mx-4 px-4 py-3 bg-gray-50 border-t' : ''}>
-      {dirty && <p className="text-sm text-amber-800 mb-2">You have changes that aren&apos;t saved.</p>}
+      {dirty && <p className="text-sm text-ink mb-2">You have changes that aren&apos;t saved.</p>}
       <button
         onClick={onClick}
         disabled={saving}
-        className="w-full px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50 font-medium"
+        className="w-full px-4 py-2 bg-ink text-white text-sm rounded hover:bg-ink-soft disabled:opacity-50 font-medium"
       >
         {saving ? 'Saving…' : label}
       </button>
@@ -72,7 +72,7 @@ function MySettings() {
 
   return (
     <section id="you" className="space-y-4 scroll-mt-20">
-      <h2 className="text-lg font-semibold text-gray-900">Your settings</h2>
+      <h2 className="font-display text-2xl font-bold leading-tight">Your settings</h2>
       <p className="text-sm text-gray-600">Only you see these. Empty fields use the defaults shown in grey.</p>
 
       <Field label="Language" htmlFor="language" help="Summaries and posts show in this language first; every page can switch to the other.">
@@ -192,7 +192,7 @@ function SharedSettings() {
   return (
     <section id="library" className="space-y-4 scroll-mt-20">
       <div>
-        <h2 className="text-lg font-semibold text-gray-900">Library-wide settings</h2>
+        <h2 className="font-display text-2xl font-bold leading-tight">Library-wide settings</h2>
         <p className="text-sm text-gray-600 max-w-prose">
           Admins only. These apply to everyone: each episode is transcribed and summarized
           once, whoever follows it. LLM and episode limits here are also the defaults for
@@ -340,7 +340,7 @@ function DeletedEpisodes() {
                   .join(' · ')}
               </span>
             </span>
-            <button onClick={() => allow(e.url)} className="shrink-0 text-xs text-blue-600 hover:underline">
+            <button onClick={() => allow(e.url)} className="shrink-0 text-xs link hover:underline">
               Allow again
             </button>
           </li>
@@ -373,7 +373,7 @@ function MyPassword() {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-semibold text-gray-800">Password</h2>
+      <h2 className="font-display text-2xl font-bold leading-tight">Password</h2>
       <Field label="Current password" htmlFor="pw-current">
         <input id="pw-current" type="password" autoComplete="current-password" value={form.current} onChange={set('current')} className={inputClass} />
       </Field>
@@ -407,7 +407,7 @@ function DangerZone() {
   };
 
   return (
-    <section id="account" className="border border-red-300 rounded-lg p-4 space-y-3 scroll-mt-20">
+    <section id="account" className="border border-red-300 rounded p-4 space-y-3 scroll-mt-20">
       <h2 className="text-lg font-semibold text-red-800">Delete your account</h2>
       <p className="text-sm text-gray-600">
         This removes your settings, your posts and exports, and any podcasts and episodes
@@ -438,12 +438,12 @@ export default function Settings() {
   return (
     <div className="max-w-lg space-y-10">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
+        <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase leading-[0.95] tracking-tight">Settings</h1>
         <nav aria-label="Settings sections" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {sections.map(([href, label]) => (
-            <a key={href} href={href} className="text-blue-700 hover:underline">{label}</a>
+            <a key={href} href={href} className="link hover:underline">{label}</a>
           ))}
-          <Link to="/setup" className="text-blue-700 hover:underline">Setup wizard</Link>
+          <Link to="/setup" className="link hover:underline">Setup wizard</Link>
         </nav>
       </div>
       <MySettings />

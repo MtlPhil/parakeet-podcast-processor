@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { getJobs, retryJob, retryFailedJobs, clearJobs, clearFailedJobs } from '../api/client';
 import StatusBadge from '../components/StatusBadge';
 import { Loading, LoadError } from '../components/PageState';
@@ -34,7 +35,7 @@ function pageWindow(current, total) {
     .sort((a, b) => a - b);
 }
 
-const selectClass = 'border rounded-lg px-2 py-1.5 text-sm bg-white';
+const selectClass = 'border rounded px-2 py-1.5 text-sm bg-white';
 
 function Progress({ job }) {
   const pct = Math.round((job.progress || 0) * 100);
@@ -48,7 +49,7 @@ function Progress({ job }) {
       aria-valuemax={100}
       aria-label={`${jobLabel(job.job_type)} progress`}
     >
-      <div className="bg-blue-600 h-1.5 rounded-full" style={{ width: `${pct}%` }} />
+      <div className="bg-ink h-1.5 rounded-full" style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -70,7 +71,8 @@ export default function Jobs() {
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [searchParams] = useSearchParams();
+  const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || 'all');
   const [typeFilter, setTypeFilter] = useState('all');
   const [pageSize, setPageSize] = useState(20);
   const [page, setPage] = useState(1);
@@ -155,7 +157,7 @@ export default function Jobs() {
     <button
       onClick={() => handleRetry(job.id)}
       disabled={busy}
-      className="px-2 py-1 -mx-2 text-blue-700 rounded hover:bg-blue-50 disabled:opacity-50"
+      className="px-2 py-1 -mx-2 text-ink rounded hover:bg-gray-100 disabled:opacity-50"
     >
       Retry
     </button>
@@ -164,21 +166,21 @@ export default function Jobs() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h1 className="text-2xl font-bold text-gray-900">Jobs</h1>
+        <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase leading-[0.95] tracking-tight">Jobs</h1>
         <div className="flex flex-wrap gap-2">
           {jobs.some((j) => j.status === 'failed') && (
             <>
               <button
                 onClick={handleRetryAll}
                 disabled={busy}
-                className="px-3 py-1.5 border bg-white text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                className="px-3 py-1.5 border bg-white text-sm rounded hover:bg-gray-50 disabled:opacity-50"
               >
                 Retry all failed
               </button>
               <button
                 onClick={handleClearFailed}
                 disabled={busy}
-                className="px-3 py-1.5 border border-red-200 bg-white text-red-700 text-sm rounded-lg hover:bg-red-50 disabled:opacity-50"
+                className="px-3 py-1.5 border border-red-200 bg-white text-red-700 text-sm rounded hover:bg-red-50 disabled:opacity-50"
               >
                 Clear failed jobs
               </button>
@@ -188,7 +190,7 @@ export default function Jobs() {
             <button
               onClick={handleClearJobs}
               disabled={busy}
-              className="px-3 py-1.5 border border-red-200 bg-white text-red-700 text-sm rounded-lg hover:bg-red-50 disabled:opacity-50"
+              className="px-3 py-1.5 border border-red-200 bg-white text-red-700 text-sm rounded hover:bg-red-50 disabled:opacity-50"
             >
               Clear finished jobs
             </button>
@@ -254,7 +256,7 @@ export default function Jobs() {
           ) : (
             <>
               {/* Phones: one block per job. */}
-              <ul className="md:hidden bg-white rounded-lg border divide-y">
+              <ul className="md:hidden border-t-2 border-ink divide-y">
                 {shown.map((job) => (
                   <li key={job.id} className="p-3 text-sm">
                     <div className="flex items-center justify-between gap-2">
@@ -273,7 +275,7 @@ export default function Jobs() {
                 ))}
               </ul>
 
-              <div className="hidden md:block bg-white rounded-lg border overflow-x-auto">
+              <div className="hidden md:block border-t-2 border-ink overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-gray-50 text-gray-700">
                     <tr>
@@ -313,7 +315,7 @@ export default function Jobs() {
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={current === 1}
-                className="px-3 py-1.5 text-sm border bg-white rounded-lg hover:bg-gray-50 disabled:opacity-40"
+                className="px-3 py-1.5 text-sm border bg-white rounded hover:bg-gray-50 disabled:opacity-40"
               >
                 Prev
               </button>
@@ -323,8 +325,8 @@ export default function Jobs() {
                   <button
                     onClick={() => setPage(n)}
                     aria-current={n === current ? 'page' : undefined}
-                    className={`min-w-9 px-2.5 py-1.5 text-sm rounded-lg ${
-                      n === current ? 'bg-blue-600 text-white' : 'border bg-white hover:bg-gray-50'
+                    className={`min-w-9 px-2.5 py-1.5 text-sm rounded ${
+                      n === current ? 'bg-ink text-white' : 'border bg-white hover:bg-gray-50'
                     }`}
                   >
                     {n}
@@ -334,7 +336,7 @@ export default function Jobs() {
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={current === totalPages}
-                className="px-3 py-1.5 text-sm border bg-white rounded-lg hover:bg-gray-50 disabled:opacity-40"
+                className="px-3 py-1.5 text-sm border bg-white rounded hover:bg-gray-50 disabled:opacity-40"
               >
                 Next
               </button>

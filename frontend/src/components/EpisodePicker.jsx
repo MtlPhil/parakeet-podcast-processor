@@ -16,14 +16,14 @@ export default function EpisodePicker({ episodes, selected, onChange, emptyText 
         <button
           type="button"
           onClick={() => onChange(new Set(pickable.map((ep) => ep.guid)))}
-          className="text-blue-600 hover:underline"
+          className="link hover:underline"
         >
           Select all
         </button>
         <button
           type="button"
           onClick={() => onChange(new Set())}
-          className="text-blue-600 hover:underline"
+          className="link hover:underline"
         >
           Select none
         </button>
@@ -34,7 +34,7 @@ export default function EpisodePicker({ episodes, selected, onChange, emptyText 
         )}
       </div>
 
-      <div className="border rounded-lg divide-y max-h-96 overflow-y-auto bg-white">
+      <div className="border rounded divide-y max-h-96 overflow-y-auto bg-white">
         {episodes.map((ep) => (
           <label
             key={ep.guid}

@@ -45,7 +45,7 @@ function AddPerson({ onAdded }) {
   };
 
   return (
-    <form onSubmit={submit} className="bg-white rounded-lg border p-4 space-y-3 mb-8">
+    <form onSubmit={submit} className="bg-white rounded border p-4 space-y-3 mb-8">
       <p className="text-sm font-medium text-gray-800">Add a person</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label="Name" htmlFor="new-name">
@@ -67,7 +67,7 @@ function AddPerson({ onAdded }) {
           <option value="admin">Yes: admin</option>
         </select>
       </Field>
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
+      {state.error && <p className="text-sm text-red-700">{state.error}</p>}
       {state.notice && <p className="text-sm text-green-700">{state.notice}</p>}
       <button type="submit" disabled={state.busy || !form.username || !form.password} className={primaryButton}>
         Add person
@@ -108,7 +108,7 @@ function AskQuality() {
   const latest = evalInfo?.results?.[0];
   return (
     <section className="mb-8">
-      <h2 className="text-lg font-semibold text-gray-800 mb-1">Ask quality</h2>
+      <h2 className="font-display text-2xl font-bold leading-tight mb-1">Ask quality</h2>
       {index && (
         <p className="text-sm text-gray-600 mb-3">
           {index.episodes} of {index.processed_episodes} processed episodes indexed ({index.chunks} passages,{' '}
@@ -122,7 +122,7 @@ function AskQuality() {
               `Index every episode not yet indexed${index ? ` (${index.processed_episodes - index.episodes} of ${index.processed_episodes})` : ''}? It runs on the server's job queue, one episode at a time.`
             ) && run(indexLibrary, 'Indexing queued.')
           }
-          className="px-4 py-2 border bg-white text-sm rounded-lg hover:bg-gray-50"
+          className="px-4 py-2 border bg-white text-sm rounded hover:bg-gray-50"
         >
           Index the library
         </button>
@@ -132,7 +132,7 @@ function AskQuality() {
             run(() => generateAskQuestions(60), 'Question generation queued; review the file it writes in data/eval/.')
           }
           title="Writes test questions from random passages with the summarizing LLM. Review them before relying on the scores."
-          className="px-4 py-2 border text-sm rounded-lg hover:bg-gray-50"
+          className="px-4 py-2 border text-sm rounded hover:bg-gray-50"
         >
           Generate test questions
         </button>
@@ -142,7 +142,7 @@ function AskQuality() {
             run(runAskEval, 'Evaluation queued.')
           }
           disabled={!evalInfo?.questions}
-          className="px-4 py-2 border text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
+          className="px-4 py-2 border text-sm rounded hover:bg-gray-50 disabled:opacity-50"
         >
           Evaluate retrieval
         </button>
@@ -195,7 +195,7 @@ function AskQuality() {
                 <p className="text-xs text-gray-600 mt-1 line-clamp-2">{f.answer}</p>
                 <button
                   onClick={() => run(() => addFeedbackToEval(f.id), 'Added to the question set, to review.')}
-                  className="text-xs text-blue-700 hover:underline mt-1"
+                  className="text-xs link hover:underline mt-1"
                 >
                   Add to the question set
                 </button>
@@ -205,7 +205,7 @@ function AskQuality() {
         </>
       )}
       {notice && <p className="text-sm text-green-700 mt-3">{notice}</p>}
-      {error && <p className="text-sm text-red-600 mt-3">{error}</p>}
+      {error && <p className="text-sm text-red-700 mt-3">{error}</p>}
     </section>
   );
 }
@@ -295,9 +295,9 @@ export default function Admin() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Admin</h1>
+      <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase leading-[0.95] tracking-tight mb-6">Admin</h1>
 
-      <h2 className="text-lg font-semibold text-gray-800 mb-1">Users</h2>
+      <h2 className="font-display text-2xl font-bold leading-tight mb-1">Users</h2>
       <p className="text-sm text-gray-500 mb-3">
         {authMode === 'local'
           ? 'Everyone who can sign in. Admins see and edit the shared settings and this page.'
@@ -306,7 +306,7 @@ export default function Admin() {
       {!users ? (
         !error && <p className="text-sm text-gray-500">Loading...</p>
       ) : (
-        <div className="bg-white rounded-lg border overflow-x-auto mb-8">
+        <div className="bg-white rounded border overflow-x-auto mb-8">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-gray-600">
               <tr>
@@ -335,7 +335,7 @@ export default function Admin() {
                       disabled={busy}
                       onChange={(e) => changeRole(u.username, e.target.value)}
                       aria-label={`Role of ${u.username}`}
-                      className="border rounded-lg px-2 py-1 text-sm"
+                      className="border rounded px-2 py-1 text-sm"
                     >
                       <option value="user">User</option>
                       <option value="admin">Admin</option>
@@ -344,13 +344,13 @@ export default function Admin() {
                   <td className="px-4 py-2 text-right space-x-3 whitespace-nowrap">
                     {authMode === 'local' && (
                       <button onClick={() => setPassword(u.username)} disabled={busy}
-                        className="text-xs text-blue-600 underline disabled:opacity-50">
+                        className="text-xs link underline disabled:opacity-50">
                         Set password
                       </button>
                     )}
                     {u.username !== me.username && (
                       <button onClick={() => setDeleting(u.username)} disabled={busy}
-                        className="text-xs text-red-600 underline disabled:opacity-50">
+                        className="text-xs text-red-700 underline disabled:opacity-50">
                         Delete user
                       </button>
                     )}
@@ -387,13 +387,13 @@ export default function Admin() {
 
       <AskQuality />
 
-      <h2 className="text-lg font-semibold text-gray-800 mb-3">Maintenance</h2>
+      <h2 className="font-display text-2xl font-bold leading-tight mb-3">Maintenance</h2>
       <div className="flex flex-wrap gap-3">
         <button
           onClick={freeDiskSpace}
           disabled={busy}
           title="Audio is deleted automatically after each digest; this clears what is left from before."
-          className="px-4 py-2 border text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
+          className="px-4 py-2 border text-sm rounded hover:bg-gray-50 disabled:opacity-50"
         >
           Free disk space
         </button>
@@ -401,13 +401,13 @@ export default function Admin() {
           onClick={translateDigests}
           disabled={busy}
           title="New digests are made in both languages; this adds French to older ones."
-          className="px-4 py-2 border text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
+          className="px-4 py-2 border text-sm rounded hover:bg-gray-50 disabled:opacity-50"
         >
           Translate older digests to French
         </button>
       </div>
       {notice && <p className="text-sm text-green-700 mt-3">{notice}</p>}
-      {error && <p className="text-sm text-red-600 mt-3">{error}</p>}
+      {error && <p className="text-sm text-red-700 mt-3">{error}</p>}
     </div>
   );
 }
