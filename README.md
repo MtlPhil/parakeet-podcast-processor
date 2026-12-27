@@ -65,6 +65,13 @@ P³ ships as both a command-line tool (`p3`) and a web app (FastAPI + React).
 - **Discover podcasts.** Add Podcast → Discover searches Apple's podcast
   directory or lists a category's top shows (by country); a pick opens the
   usual episode preview. Apple gets the search words, category and country.
+- **Likes and recommendations.** Like an episode, on its page or under its
+  chapter on Today, and Today suggests more: past episodes of the podcasts
+  you follow, and new podcasts found through Apple's directory. Dislike
+  removes the episode from your library and keeps suggestions away from its
+  like. They are compared by meaning on this computer (Ask's embedding
+  model); Apple gets only the liked episodes' guest names and topics, as
+  search words. Refreshed after each like and each daily run.
 - **Speakers.** With the `speakers` extra, each transcript is split by voice
   after transcription (pyannote, on this computer, about 5 minutes per hour
   of audio), so every line has its speaker. At the digest step one LLM
@@ -749,12 +756,15 @@ DuckDB file at `data/p3.duckdb`:
 - `sessions`: local sign-in sessions, keyed by the hash of their cookie token
 - `user_podcasts`, `user_episodes`, `user_deleted_episodes`: who follows which
   podcast, who has which episode, and which episodes a user deleted
-  (remembered by URL and guid, so a deleted episode's data can go)
+  (remembered by URL and guid, so a deleted episode's data can go) or
+  disliked (its title, topics and start of its summary are kept); a like is
+  the date it was given
 - `chunks`, `chunk_terms`: Ask's passages with their embeddings, and their
   BM25 terms
 - `ask_threads`, `ask_messages`: Ask conversations; each answer keeps the
   passages and scores that produced it, its timings and its model versions
-- `app_state`: small key-value store (daily run dates, imported config feeds)
+- `app_state`: small key-value store (daily run dates, imported config feeds,
+  recommendations)
 - `schema_migrations`: which numbered migrations this database has had
 
 Rows are returned as dicts keyed by column name. Schema changes are numbered

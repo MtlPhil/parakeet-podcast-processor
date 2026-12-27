@@ -29,6 +29,7 @@ from p3.api.routers import (
     jobs,
     linkedin,
     podcasts,
+    recommendations,
     search,
     settings,
     setup,
@@ -159,6 +160,7 @@ app.include_router(linkedin.router)
 app.include_router(settings.router)
 app.include_router(search.router)
 app.include_router(ask.router)
+app.include_router(recommendations.router)
 app.include_router(daily_run.router)
 app.include_router(users.router)
 app.include_router(auth_routes.router)

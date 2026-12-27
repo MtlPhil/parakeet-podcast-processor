@@ -25,6 +25,7 @@ import EmailSynopsis from '../components/EmailSynopsis';
 import MarkdownText from '../components/MarkdownText';
 import SpeakerNames from '../components/SpeakerNames';
 import EpisodePosts from '../components/EpisodePosts';
+import EpisodeRating from '../components/EpisodeRating';
 import { Tabs, TabPanel } from '../components/Tabs';
 import { Loading, LoadError } from '../components/PageState';
 import { ArrowLeft } from '../components/Icons';
@@ -411,6 +412,12 @@ export default function EpisodeDetail() {
           </a>
         )}
       </p>
+      <EpisodeRating
+        key={episode.id}
+        episode={episode}
+        onDisliked={() => navigate(`/podcasts/${episode.podcast_id}`)}
+        className="mb-5"
+      />
 
       {!processed && (
         <>

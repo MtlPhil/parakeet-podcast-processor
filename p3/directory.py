@@ -98,6 +98,35 @@ def search(
     return shows[:limit]
 
 
+def search_episodes(
+    term: str, country: str = "us", limit: int = 25
+) -> List[Dict[str, Any]]:
+    """Episodes of any podcast matching ``term`` in their title or show
+    notes, each with the show it is from."""
+    data = _get(
+        _SEARCH_URL,
+        {
+            "media": "podcast",
+            "entity": "podcastEpisode",
+            "term": term,
+            "country": _country(country),
+            "limit": min(limit, MAX_RESULTS),
+        },
+    )
+    return [
+        {
+            "feed_url": item["feedUrl"],
+            "name": item.get("collectionName") or item["feedUrl"],
+            "artwork": item.get("artworkUrl160") or item.get("artworkUrl60"),
+            "title": item.get("trackName") or "",
+            "description": item.get("description") or "",
+            "guid": item.get("episodeGuid"),
+        }
+        for item in data.get("results") or []
+        if item.get("feedUrl")
+    ]
+
+
 def top(genre: int, country: str = "us", limit: int = 30) -> List[Dict[str, Any]]:
     """The directory's most popular podcasts in a category, in chart order."""
     limit = min(limit, MAX_RESULTS)

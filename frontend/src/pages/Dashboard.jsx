@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getStats, getSummaries, processLibrary, generateExport, getDailyRun } from '../api/client';
 import DailyRunCard from '../components/DailyRunCard';
+import EpisodeRating from '../components/EpisodeRating';
+import Recommendations from '../components/Recommendations';
 import { Loading, LoadError } from '../components/PageState';
 import { languageOf, useMe } from '../hooks/useMe';
 import { useLanguagePick } from '../hooks/useLanguagePick';
@@ -55,7 +57,7 @@ function ReadMark() {
   );
 }
 
-function Chapter({ number, total, summary, language, read }) {
+function Chapter({ number, total, summary, language, read, onRated, onDisliked }) {
   const fr = language === 'fr' && summary.full_summary_fr;
   const text = fr ? summary.full_summary_fr : summary.full_summary;
   const episode = `/episodes/${summary.episode_id}`;
@@ -96,6 +98,12 @@ function Chapter({ number, total, summary, language, read }) {
           <Link to={`${episode}?tab=summary#quotes`} className="link py-2 sm:py-0">Quotes and topics</Link>
           <Link to={`${episode}?tab=transcript`} className="link py-2 sm:py-0">Transcript</Link>
         </p>
+        <EpisodeRating
+          episode={{ id: summary.episode_id, title: summary.episode_title, liked: summary.liked }}
+          onRated={onRated}
+          onDisliked={onDisliked}
+          className="mt-4"
+        />
       </div>
     </article>
   );
@@ -121,6 +129,8 @@ export default function Dashboard() {
   // visit, so a chapter read now stays in place, ticked.
   const [readIds, setReadIds] = useState([]);
   const [readBefore, setReadBefore] = useState(null);
+  // Counts likes given here, so what they lead to is looked at again.
+  const [ratings, setRatings] = useState(0);
   const readState = useRef(null);
   const summaryCount = useRef(null);
 
@@ -410,6 +420,8 @@ export default function Dashboard() {
               summary={s}
               read={read.has(s.id)}
               language={languageOf(me, picked, s.episode_language)}
+              onRated={() => setRatings((n) => n + 1)}
+              onDisliked={reload}
             />
           ))}
 
@@ -434,6 +446,8 @@ export default function Dashboard() {
           </section>
         </>
       )}
+
+      <Recommendations ratings={ratings} />
 
       {earlier.length > 0 && (
         <section aria-labelledby="earlier" className="border-t-2 border-ink pt-6 mb-10">

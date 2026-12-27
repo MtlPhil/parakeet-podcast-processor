@@ -2,7 +2,7 @@
 
 import json
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Set
 
 from .jobs import Jobs
 
@@ -251,11 +251,14 @@ class Users(Jobs):
             is not None
         )
 
-    def hide_episode(self, username: str, episode_id: int) -> int:
+    def hide_episode(
+        self, username: str, episode_id: int, disliked: Optional[str] = None
+    ) -> int:
         """Delete an episode from a user's library, for good: their fetches
         skip it from now on (the URL is remembered), unless they hand-pick it.
         Once nobody has the episode it is erased with its transcript, summary,
-        jobs and audio. Returns how many users still have it."""
+        jobs and audio. ``disliked`` is what the episode was about, kept when
+        they disliked it. Returns how many users still have it."""
         row = self.conn.execute(
             "SELECT e.url, e.title, p.title, e.podcast_id, e.guid FROM episodes e "
             "LEFT JOIN podcasts p ON p.id = e.podcast_id WHERE e.id = ?",
@@ -268,9 +271,9 @@ class Users(Jobs):
         if row:
             self.conn.execute(
                 "INSERT OR REPLACE INTO user_deleted_episodes "
-                "(username, url, title, podcast_title, podcast_id, guid, deleted_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)",
-                (username, *row),
+                "(username, url, title, podcast_title, podcast_id, guid, disliked, "
+                "deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)",
+                (username, *row, disliked),
             )
         remaining = self.conn.execute(
             "SELECT COUNT(*) FROM user_episodes WHERE episode_id = ?", (episode_id,)
@@ -278,6 +281,64 @@ class Users(Jobs):
         if remaining == 0 and row:
             self.purge_episode(episode_id)
         return remaining
+
+    def set_liked(self, username: str, episode_id: int, liked: bool):
+        """Like an episode of the user's library, or take the like back."""
+        self.conn.execute(
+            "UPDATE user_episodes SET liked_at = "
+            + ("CURRENT_TIMESTAMP" if liked else "NULL")
+            + " WHERE username = ? AND episode_id = ?",
+            (username, episode_id),
+        )
+
+    def liked_episode_ids(self, username: str) -> Set[int]:
+        rows = self.conn.execute(
+            "SELECT episode_id FROM user_episodes "
+            "WHERE username = ? AND liked_at IS NOT NULL",
+            (username,),
+        ).fetchall()
+        return {row[0] for row in rows}
+
+    def liked_episodes(self, username: str, limit: int) -> List[Dict[str, Any]]:
+        """The episodes a user liked, latest like first, each with its
+        ``summary`` (None before the digest) and named ``guests``."""
+        cursor = self.conn.execute(
+            "SELECT e.id, e.title, e.podcast_id FROM user_episodes u "
+            "JOIN episodes e ON e.id = u.episode_id "
+            "WHERE u.username = ? AND u.liked_at IS NOT NULL "
+            "ORDER BY u.liked_at DESC, e.id DESC LIMIT ?",
+            (username, limit),
+        )
+        episodes = self._fetchall_as_dicts(cursor)
+        for episode in episodes:
+            episode["summary"] = self.get_summary_by_episode(episode["id"])
+            episode["guests"] = [
+                s["name"]
+                for s in self.get_episode_speakers(episode["id"]).values()
+                if s["role"] == "guest" and s["name"]
+            ]
+        return episodes
+
+    def disliked_texts(self, username: str, limit: int) -> List[str]:
+        """What the episodes a user disliked were about, latest first."""
+        rows = self.conn.execute(
+            "SELECT disliked FROM user_deleted_episodes "
+            "WHERE username = ? AND disliked IS NOT NULL "
+            "ORDER BY deleted_at DESC LIMIT ?",
+            (username, limit),
+        ).fetchall()
+        return [row[0] for row in rows]
+
+    def known_episodes(self, username: str) -> List[Dict[str, Any]]:
+        """Every episode a user has or deleted: podcast_id, url, guid, title."""
+        cursor = self.conn.execute(
+            "SELECT e.podcast_id, e.url, e.guid, e.title FROM user_episodes u "
+            "JOIN episodes e ON e.id = u.episode_id WHERE u.username = ? "
+            "UNION ALL SELECT podcast_id, url, guid, title "
+            "FROM user_deleted_episodes WHERE username = ?",
+            (username, username),
+        )
+        return self._fetchall_as_dicts(cursor)
 
     def get_deleted_episodes(self, username: str) -> List[Dict[str, Any]]:
         """The episodes a user deleted, newest deletion first (those from

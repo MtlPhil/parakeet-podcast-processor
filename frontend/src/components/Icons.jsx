@@ -59,3 +59,15 @@ export function ChevronDown({ className = 'inline-block align-[-0.125em]' }) {
     </svg>
   );
 }
+
+export function ThumbUp({ filled = false, className = 'inline-block align-[-0.125em]' }) {
+  return (
+    <svg {...base} fill={filled ? 'currentColor' : 'none'} className={className}>
+      <path d="M4 11h3v9H4zM7 11l4-8c1.7 0 2.6 1.1 2.3 2.7L12.7 9H18a2 2 0 0 1 2 2.4l-1.3 7A2 2 0 0 1 16.7 20H7" />
+    </svg>
+  );
+}
+
+export function ThumbDown({ className = 'inline-block align-[-0.125em]' }) {
+  return <ThumbUp className={`${className} rotate-180`} />;
+}

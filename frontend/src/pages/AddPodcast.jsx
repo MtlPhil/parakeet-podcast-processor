@@ -1,6 +1,6 @@
 import { Tabs } from '../components/Tabs';
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { addPodcast, bulkAddPodcasts, previewSource } from '../api/client';
 import { useJobPoller } from '../hooks/useJobPoller';
 import JobProgress from '../components/JobProgress';
@@ -36,6 +36,10 @@ export default function AddPodcast({ embedded = false }) {
   const [selected, setSelected] = useState(new Set());
   const { job, isPolling, startPolling } = useJobPoller();
   const navigate = useNavigate();
+  // A recommended show: ?feed= opens its preview, with ?episode= (a guid),
+  // the episode that led to it, picked.
+  const [params] = useSearchParams();
+  const linked = useRef(params.get('feed'));
 
   const startFetch = async (body) => {
     const result = await addPodcast(body);
@@ -55,14 +59,18 @@ export default function AddPodcast({ embedded = false }) {
     return previewUrl(feedUrl);
   };
 
-  const previewUrl = async (target) => {
+  const previewUrl = async (target, episode = null) => {
     setError(null);
     setSubmitting(true);
 
     try {
       const result = await previewSource(target);
       setPreview(result);
-      setSelected(defaultSelection(result.episodes, DEFAULT_SELECTED));
+      setSelected(
+        result.episodes.some((ep) => ep.guid === episode)
+          ? new Set([episode])
+          : defaultSelection(result.episodes, DEFAULT_SELECTED)
+      );
     } catch (e) {
       // Playlists can't be previewed (every video is imported automatically);
       // fall back to the direct add-and-fetch flow instead of erroring out.
@@ -79,6 +87,16 @@ export default function AddPodcast({ embedded = false }) {
       setSubmitting(false);
     }
   };
+
+  useEffect(() => {
+    const feed = linked.current;
+    if (!feed) return;
+    linked.current = null;
+    setUrl(feed);
+    previewUrl(feed, params.get('episode'));
+    // Once, for the address the page was opened with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleConfirm = async (e) => {
     e.preventDefault();

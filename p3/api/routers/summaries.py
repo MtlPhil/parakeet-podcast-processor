@@ -36,4 +36,7 @@ def list_summaries(
 ):
     """The user's summaries, newest first; ``since`` keeps those of that
     digest day or later, ``limit`` the most recent."""
-    return get_db().get_all_summaries(username, limit=limit, since=since)
+    db = get_db()
+    summaries = db.get_all_summaries(username, limit=limit, since=since)
+    liked = db.liked_episode_ids(username)
+    return [{**s, "liked": s["episode_id"] in liked} for s in summaries]
