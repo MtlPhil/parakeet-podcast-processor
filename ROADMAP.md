@@ -4,7 +4,7 @@ What is planned and not built yet. The first section says where the work
 stands and in what order it continues; then the agreed direction, in order;
 the rest is a backlog grouped by area, not ordered by priority.
 
-## Where things stand (2026-11-15)
+## Where things stand (2026-12-27)
 
 Working through the rest of this file in this order, one pull request per
 item, docs updated with each:
@@ -44,8 +44,10 @@ item, docs updated with each:
    again in another episode of the same show) are left out of Ask and of
    the digest; episodes can be liked or disliked: a dislike removes the
    episode, likes recommend past episodes of followed shows and new shows.
-2. Next: try Ollama's tool calling against the same comparison. Nothing
-   else is unblocked.
+2. Nothing is unblocked. Ollama's tool calling was tried on two broad
+   questions (2026-12-27, docs/ask-plan.md): slower, no clear gain, and too
+   little memory on a 16 GB Mac for the full comparison, so local models
+   keep the fixed pipeline.
 
 On hold: secrets in the keychain and timing transcription on Linux and
 Windows (no machine to test on); real Anthropic and OpenAI requests
