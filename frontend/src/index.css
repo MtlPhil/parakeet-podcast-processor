@@ -1,1 +1,19 @@
 @import "tailwindcss";
+
+@layer base {
+  /* Tailwind v4 draws a bare `border` in currentColor; keep borders light. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-gray-200);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-blue-600);
+    outline-offset: 2px;
+  }
+
+  ::placeholder {
+    color: var(--color-gray-500);
+  }
+}

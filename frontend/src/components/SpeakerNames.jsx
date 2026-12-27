@@ -69,7 +69,7 @@ export default function SpeakerNames({ episodeId, canEdit, onRenamed }) {
             ) : (
               <>
                 <span className="text-gray-800">{s.shown}</span>
-                <span className="text-xs text-gray-400">{minutes(s.seconds)}</span>
+                <span className="text-xs text-gray-500">{minutes(s.seconds)}</span>
                 {canEdit && (
                   <button
                     onClick={() => {

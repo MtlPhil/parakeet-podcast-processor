@@ -75,6 +75,8 @@ class PodcastOut(BaseModel):
     created_at: Optional[Any] = None
     added_at: Optional[Any] = None  # to the user's library
     episode_count: Optional[int] = None
+    latest_episode_at: Optional[Any] = None
+    unprocessed_count: Optional[int] = None
 
 
 # ------------------------------------------------------------------
@@ -156,6 +158,7 @@ class SummaryOut(BaseModel):
     created_at: Optional[Any] = None
     episode_title: Optional[str] = None
     podcast_title: Optional[str] = None
+    episode_language: Optional[str] = None
 
 
 # ------------------------------------------------------------------
@@ -188,6 +191,12 @@ class DailyRunFailure(BaseModel):
     error: Optional[str] = None
 
 
+class DailyRunEpisode(BaseModel):
+    id: int
+    title: Optional[str] = None
+    podcast_title: Optional[str] = None
+
+
 class DailyRunOut(BaseModel):
     run_id: str
     started_at: Optional[str] = None
@@ -198,6 +207,7 @@ class DailyRunOut(BaseModel):
     )
     failures: List[DailyRunFailure] = []
     export_message: Optional[str] = None
+    episodes: List[DailyRunEpisode] = []
 
 
 # ------------------------------------------------------------------

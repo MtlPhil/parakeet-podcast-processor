@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Loading, LoadError } from '../components/PageState';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   getPodcast,
@@ -19,6 +20,12 @@ import StatusBadge from '../components/StatusBadge';
 import JobProgress from '../components/JobProgress';
 import EpisodePicker from '../components/EpisodePicker';
 import { TagChips, TagInput } from '../components/Tags';
+
+const STEP_LABELS = {
+  transcribe: 'transcription',
+  digest: 'summaries',
+  pipeline: 'transcription and summaries',
+};
 
 export default function PodcastDetail() {
   const { id } = useParams();
@@ -113,7 +120,10 @@ export default function PodcastDetail() {
   };
 
   const handleDelete = async () => {
-    if (!confirm(`Remove "${podcast.title}" and its episodes from your library?`)) return;
+    const what = episodes.length
+      ? `its ${episodes.length} episodes, with their transcripts and summaries`
+      : 'it';
+    if (!confirm(`Remove "${podcast.title}" from your library? This removes ${what}.`)) return;
     try {
       await deletePodcast(id);
       navigate('/podcasts');
@@ -146,7 +156,7 @@ export default function PodcastDetail() {
     const n = eligible[step];
     if (!n) return;
     if (!window.confirm(
-      `Queue ${step} for ${n} episode${n === 1 ? '' : 's'} of "${podcast.title}"? ` +
+      `Queue ${STEP_LABELS[step]} for ${n} episode${n === 1 ? '' : 's'} of "${podcast.title}"? ` +
       `They run one at a time on the server.`
     )) return;
     setBusy(true);
@@ -154,7 +164,7 @@ export default function PodcastDetail() {
     setError(null);
     try {
       const { queued } = await processPodcast(id, step);
-      setNotice(`Queued ${queued} ${step} job${queued === 1 ? '' : 's'} — track progress on the Dashboard.`);
+      setNotice(`Queued ${queued} job${queued === 1 ? '' : 's'}; follow them on the Jobs page.`);
       load();
     } catch (e) {
       setError(e.message);
@@ -170,7 +180,7 @@ export default function PodcastDetail() {
     try {
       if (step === 'transcribe') await transcribeEpisode(ep.id);
       else await digestEpisode(ep.id);
-      setNotice(`Queued ${step} for "${ep.title}".`);
+      setNotice(`Queued ${STEP_LABELS[step]} for "${ep.title}".`);
       load();
     } catch (e) {
       setError(e.message);
@@ -179,21 +189,22 @@ export default function PodcastDetail() {
     }
   };
 
-  if (error && !podcast) return <p className="text-red-600">Error: {error}</p>;
-  if (!podcast) return <p className="text-gray-500">Loading...</p>;
+  if (error && !podcast) return <LoadError message={error} onRetry={load} />;
+  if (!podcast) return <Loading />;
 
   return (
     <div>
       <div className="mb-6">
-        <Link to="/podcasts" className="text-sm text-blue-600 hover:underline">
-          &larr; All Podcasts
+        <Link to="/podcasts" className="text-sm text-blue-700 hover:underline">
+          &larr; All podcasts
         </Link>
 
         {editing ? (
           <form onSubmit={handleSave} className="mt-3 space-y-3 max-w-lg">
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Title</label>
+              <label htmlFor="podcast-title" className="block text-xs font-medium text-gray-700 mb-1">Title</label>
               <input
+                id="podcast-title"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 required
@@ -201,13 +212,13 @@ export default function PodcastDetail() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Tags</label>
+              <p className="block text-xs font-medium text-gray-700 mb-1">Tags</p>
               <TagInput
                 value={form.category}
                 onChange={(category) => setForm({ ...form, category })}
               />
             </div>
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
             <div className="flex gap-2">
               <button
                 type="submit"
@@ -228,12 +239,12 @@ export default function PodcastDetail() {
         ) : (
           <>
             <h1 className="text-2xl font-bold text-gray-900 mt-2">{podcast.title}</h1>
-            <ExternalLink href={podcast.rss_url} className="text-sm text-gray-500 break-all" />
+            <ExternalLink href={podcast.rss_url} className="text-sm text-gray-600 break-all" />
             <div className="flex flex-wrap gap-2 mt-1">
               <SourceBadge type={podcast.source_type} />
               <TagChips
                 value={podcast.category}
-                className="inline-block text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded"
+                className="inline-block text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded"
               />
             </div>
           </>
@@ -242,76 +253,91 @@ export default function PodcastDetail() {
 
       {!editing && (
         <>
-          <div className="flex flex-wrap gap-3 mb-3">
+          <div className="flex flex-wrap items-center gap-3 mb-4">
             <button
               onClick={handleFetch}
               disabled={isPolling}
               className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
-              {isPolling ? 'Fetching...' : 'Fetch New Episodes'}
+              {isPolling ? 'Fetching…' : 'Fetch new episodes'}
             </button>
             <button
               onClick={openPicker}
               disabled={isPolling || loadingAvailable || available != null}
-              className="px-4 py-2 border text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
+              className="px-4 py-2 border bg-white text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
             >
-              {loadingAvailable ? 'Loading episodes...' : 'Add Past Episodes'}
+              {loadingAvailable ? 'Loading episodes…' : 'Add past episodes'}
             </button>
-            <button
-              onClick={startEdit}
-              className="px-4 py-2 border text-sm rounded-lg hover:bg-gray-50"
-            >
-              Edit
-            </button>
-            <button
-              onClick={handleDelete}
-              className="px-4 py-2 border border-red-200 text-red-600 text-sm rounded-lg hover:bg-red-50"
-            >
-              Delete
-            </button>
+            <details className="relative">
+              <summary className="list-none cursor-pointer px-4 py-2 border bg-white text-sm rounded-lg hover:bg-gray-50">
+                More
+              </summary>
+              <div className="absolute z-10 mt-1 w-64 bg-white border rounded-lg shadow-lg py-1 text-sm">
+                <button onClick={startEdit} className="block w-full text-left px-4 py-2 hover:bg-gray-50">
+                  Edit title and tags
+                </button>
+                <button
+                  onClick={handleExportTranscripts}
+                  disabled={busy || eligible.transcripts === 0}
+                  className="block w-full text-left px-4 py-2 hover:bg-gray-50 disabled:opacity-50"
+                >
+                  Export {eligible.transcripts} transcript{eligible.transcripts === 1 ? '' : 's'} (.zip)
+                </button>
+                <button
+                  onClick={handleDelete}
+                  className="block w-full text-left px-4 py-2 text-red-700 hover:bg-red-50"
+                >
+                  Remove from library
+                </button>
+              </div>
+            </details>
           </div>
-          <div className="flex flex-wrap gap-3 mb-6">
-            <button
-              onClick={() => runBulk('transcribe')}
-              disabled={busy || eligible.transcribe === 0}
-              className="px-4 py-2 border text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
-            >
-              Transcribe all ({eligible.transcribe})
-            </button>
-            <button
-              onClick={() => runBulk('digest')}
-              disabled={busy || eligible.digest === 0}
-              className="px-4 py-2 border text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
-            >
-              Digest all ({eligible.digest})
-            </button>
-            <button
-              onClick={() => runBulk('pipeline')}
-              disabled={busy || eligible.pipeline === 0}
-              className="px-4 py-2 border text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
-            >
-              Run full pipeline ({eligible.pipeline})
-            </button>
-            <button
-              onClick={handleExportTranscripts}
-              disabled={busy || eligible.transcripts === 0}
-              className="px-4 py-2 border text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
-            >
-              Export all transcripts ({eligible.transcripts})
-            </button>
-          </div>
+          {eligible.pipeline > 0 && (
+            <div className="flex flex-wrap items-center gap-3 mb-6 text-sm border border-amber-200 bg-amber-50 rounded-lg p-3">
+              <span className="text-amber-900">
+                {eligible.pipeline} episode{eligible.pipeline === 1 ? '' : 's'} not summarized yet.
+              </span>
+              <button
+                onClick={() => runBulk('pipeline')}
+                disabled={busy}
+                className="px-3 py-1.5 bg-white border border-amber-300 text-amber-900 rounded-lg hover:bg-amber-100 disabled:opacity-50"
+              >
+                Transcribe and summarize all
+              </button>
+              {eligible.transcribe > 0 && eligible.digest > 0 && (
+                <>
+                  <button
+                    onClick={() => runBulk('transcribe')}
+                    disabled={busy}
+                    className="px-3 py-1.5 bg-white border border-amber-300 text-amber-900 rounded-lg hover:bg-amber-100 disabled:opacity-50"
+                  >
+                    Transcribe {eligible.transcribe} only
+                  </button>
+                  <button
+                    onClick={() => runBulk('digest')}
+                    disabled={busy}
+                    className="px-3 py-1.5 bg-white border border-amber-300 text-amber-900 rounded-lg hover:bg-amber-100 disabled:opacity-50"
+                  >
+                    Summarize {eligible.digest} transcribed
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </>
       )}
 
-      {notice && <p className="text-sm text-green-700 mb-4">{notice}</p>}
-      {error && !editing && <p className="text-sm text-red-600 mb-4">{error}</p>}
+      <div aria-live="polite">
+        {notice && <p className="text-sm text-green-700 mb-4">{notice}</p>}
+        {error && !editing && <p className="text-sm text-red-700 mb-4">{error}</p>}
+      </div>
 
       {available && (
         <div className="mb-6 max-w-2xl border rounded-lg p-4 bg-gray-50">
           <h2 className="text-lg font-semibold text-gray-800">Add past episodes</h2>
           <p className="text-sm text-gray-600">
             Pick episodes to download. They are transcribed and summarized by the next
-            daily run, or right away with &ldquo;Run full pipeline&rdquo;.
+            daily run, or right away with &ldquo;Transcribe and summarize all&rdquo;.
           </p>
           <EpisodePicker
             episodes={available.episodes}
@@ -322,7 +348,7 @@ export default function PodcastDetail() {
           <div className="flex gap-2 mt-3">
             <button
               onClick={() => setAvailable(null)}
-              className="px-4 py-2 border text-sm rounded-lg hover:bg-white"
+              className="px-4 py-2 border bg-white text-sm rounded-lg hover:bg-gray-50"
             >
               Cancel
             </button>
@@ -339,68 +365,49 @@ export default function PodcastDetail() {
 
       {job && <div className="mb-6"><JobProgress job={job} /></div>}
 
-      <h2 className="text-lg font-semibold text-gray-800 mb-3">
+      <h2 className="text-lg font-semibold text-gray-900 mb-3">
         Episodes ({episodes.length})
       </h2>
 
       {episodes.length === 0 ? (
-        <p className="text-gray-500 text-sm">No episodes yet. Click "Fetch New Episodes".</p>
+        <p className="text-gray-600 text-sm">No episodes yet. Fetch new episodes to get the latest ones.</p>
       ) : (
-        <div className="bg-white rounded-lg border overflow-x-auto">
-          <table className="w-full min-w-[560px] text-sm">
-            <thead className="bg-gray-50 text-gray-600">
-              <tr>
-                <th className="text-left px-4 py-2">Title</th>
-                <th className="text-left px-4 py-2">Date</th>
-                <th className="text-left px-4 py-2">Status</th>
-                <th className="text-left px-4 py-2">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {episodes.map((ep) => (
-                <tr key={ep.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-2">
-                    <Link
-                      to={`/episodes/${ep.id}`}
-                      className="text-blue-600 hover:underline font-medium"
-                    >
-                      {ep.title}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-2 text-gray-500">
-                    {ep.date ? new Date(ep.date).toLocaleDateString() : '—'}
-                  </td>
-                  <td className="px-4 py-2">
-                    <StatusBadge status={ep.status} />
-                  </td>
-                  <td className="px-4 py-2">
-                    {ep.status === 'downloaded' && (
-                      <button
-                        onClick={() => runEpisode(ep, 'transcribe')}
-                        disabled={busy}
-                        className="text-blue-600 hover:underline disabled:opacity-50"
-                      >
-                        Transcribe
-                      </button>
-                    )}
-                    {ep.status === 'transcribed' && (
-                      <button
-                        onClick={() => runEpisode(ep, 'digest')}
-                        disabled={busy}
-                        className="text-green-600 hover:underline disabled:opacity-50"
-                      >
-                        Digest
-                      </button>
-                    )}
-                    {ep.status === 'processed' && (
-                      <span className="text-gray-400">—</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="bg-white rounded-lg border divide-y max-w-4xl">
+          {episodes.map((ep) => (
+            <li key={ep.id} className="px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-1">
+              <Link
+                to={`/episodes/${ep.id}`}
+                className="flex-1 min-w-0 text-sm text-blue-700 hover:underline font-medium line-clamp-2"
+              >
+                {ep.title}
+              </Link>
+              <div className="flex items-center gap-3 shrink-0 text-sm">
+                <span className="text-gray-600 tabular-nums">
+                  {ep.date ? new Date(ep.date).toLocaleDateString() : '—'}
+                </span>
+                {ep.status !== 'processed' && <StatusBadge status={ep.status} />}
+                {ep.status === 'downloaded' && (
+                  <button
+                    onClick={() => runEpisode(ep, 'transcribe')}
+                    disabled={busy}
+                    className="px-2 py-1 -my-1 text-blue-700 rounded hover:bg-blue-50 disabled:opacity-50"
+                  >
+                    Transcribe
+                  </button>
+                )}
+                {ep.status === 'transcribed' && (
+                  <button
+                    onClick={() => runEpisode(ep, 'digest')}
+                    disabled={busy}
+                    className="px-2 py-1 -my-1 text-blue-700 rounded hover:bg-blue-50 disabled:opacity-50"
+                  >
+                    Summarize
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

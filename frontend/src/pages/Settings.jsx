@@ -5,18 +5,34 @@ import DeleteConfirm from '../components/DeleteConfirm';
 import { Checkbox, Field, inputClass } from '../components/Form';
 import { useMe } from '../hooks/useMe';
 
-function SaveButton({ saving, saved, onClick, label }) {
+// Asks before closing or reloading the page with changes not saved.
+function useUnsavedWarning(dirty) {
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const warn = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+}
+
+// The save button; with changes not saved, it stays at the bottom of the
+// screen and says so.
+function SaveButton({ saving, saved, dirty, onClick, label }) {
   return (
-    <>
+    <div className={dirty ? 'sticky bottom-0 z-10 -mx-4 px-4 py-3 bg-gray-50 border-t' : ''}>
+      {dirty && <p className="text-sm text-amber-800 mb-2">You have changes that aren&apos;t saved.</p>}
       <button
         onClick={onClick}
         disabled={saving}
         className="w-full px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50 font-medium"
       >
-        {saving ? 'Saving...' : label}
+        {saving ? 'Saving…' : label}
       </button>
-      {saved && <p className="text-sm text-green-600 text-center">Saved.</p>}
-    </>
+      {saved && <p role="status" className="text-sm text-green-700 text-center mt-2">Saved.</p>}
+    </div>
   );
 }
 
@@ -27,12 +43,16 @@ function MySettings() {
   const [own, setOwn] = useState(me.own_settings);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [error, setError] = useState(null);
   const effective = me.settings;
+  useUnsavedWarning(dirty);
+  const provider = own.llm_provider || effective.llm_provider;
 
   const set = (key, value) => {
     setOwn((prev) => ({ ...prev, [key]: value }));
     setSaved(false);
+    setDirty(true);
   };
 
   const save = async () => {
@@ -42,6 +62,7 @@ function MySettings() {
       await updateMySettings(own);
       await reload();
       setSaved(true);
+      setDirty(false);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -50,8 +71,9 @@ function MySettings() {
   };
 
   return (
-    <section className="space-y-4">
-      <h2 className="text-lg font-semibold text-gray-800">Your settings</h2>
+    <section id="you" className="space-y-4 scroll-mt-20">
+      <h2 className="text-lg font-semibold text-gray-900">Your settings</h2>
+      <p className="text-sm text-gray-600">Only you see these. Empty fields use the defaults shown in grey.</p>
 
       <Field label="Language" htmlFor="language" help="Summaries and posts show in this language first; every page can switch to the other.">
         <select id="language" value={own.language || effective.language} onChange={(e) => set('language', e.target.value)} className={inputClass}>
@@ -82,13 +104,15 @@ function MySettings() {
         </select>
       </Field>
 
-      <Field label="Writing LLM model" htmlFor="llm-model">
-        <input id="llm-model" type="text" value={own.llm_model || ''} onChange={(e) => set('llm_model', e.target.value)} placeholder={effective.llm_model || 'Default'} className={inputClass} />
-      </Field>
-
-      <Field label="Gemini model" htmlFor="gemini-model">
-        <input id="gemini-model" type="text" value={own.gemini_model || ''} onChange={(e) => set('gemini_model', e.target.value)} placeholder={effective.gemini_model || 'Used when the provider is Gemini'} className={inputClass} />
-      </Field>
+      {provider === 'gemini' ? (
+        <Field label="Gemini model" htmlFor="gemini-model">
+          <input id="gemini-model" type="text" value={own.gemini_model || ''} onChange={(e) => set('gemini_model', e.target.value)} placeholder={effective.gemini_model || 'Default'} className={inputClass} />
+        </Field>
+      ) : (
+        <Field label="Writing LLM model" htmlFor="llm-model">
+          <input id="llm-model" type="text" value={own.llm_model || ''} onChange={(e) => set('llm_model', e.target.value)} placeholder={effective.llm_model || 'Default'} className={inputClass} />
+        </Field>
+      )}
 
       <Field label="Max episodes per feed" htmlFor="max-episodes" help="How many of the newest episodes each fetch of your podcasts takes.">
         <input
@@ -103,25 +127,27 @@ function MySettings() {
         />
       </Field>
 
-      <Field label="Daily run time" htmlFor="daily-run-time" help="Each day at this time (4:00 unless you change it), fetch your podcasts, then transcribe and summarize new episodes. Runs on wake if the computer was asleep. Clear to turn it off.">
+      <h3 id="daily-run" className="text-base font-semibold text-gray-900 pt-4 scroll-mt-20">Daily run</h3>
+
+      <Field label="Daily run time" htmlFor="daily-run-time" help="Each day at this time (4:00 unless you change it), P3 fetches your podcasts, then transcribes and summarizes the new episodes. If the computer was asleep, it runs on wake. Clear the time to turn it off.">
         <input id="daily-run-time" type="time" value={own.daily_run_time ?? effective.daily_run_time ?? ''} onChange={(e) => set('daily_run_time', e.target.value)} className={inputClass} />
       </Field>
 
       <Checkbox id="daily-run-linkedin" checked={own.daily_run_linkedin || false} onChange={(v) => set('daily_run_linkedin', v)}>
-        Daily run: draft a LinkedIn post for each new episode
+        Draft a LinkedIn post for each new episode
       </Checkbox>
       <Checkbox id="daily-run-export" checked={own.daily_run_export || false} onChange={(v) => set('daily_run_export', v)}>
-        Daily run: export the day&apos;s digest (Markdown and JSON)
+        Export the day&apos;s digest (Markdown and JSON)
       </Checkbox>
       <Checkbox id="daily-run-email" checked={own.daily_run_email || false} onChange={(v) => set('daily_run_email', v)}>
-        Daily run: email me the new episodes, their digests by theme, and any errors
+        Email me the new episodes, their digests by theme, and any errors
       </Checkbox>
       <Field label="Email address" htmlFor="user-email" help="Where the daily report is sent. An admin sets up the mail server itself, in the setup wizard.">
         <input id="user-email" type="email" value={own.email ?? ''} onChange={(e) => set('email', e.target.value)} className={inputClass} />
       </Field>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <SaveButton saving={saving} saved={saved} onClick={save} label="Save your settings" />
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      <SaveButton saving={saving} saved={saved} dirty={dirty} onClick={save} label="Save your settings" />
     </section>
   );
 }
@@ -131,19 +157,22 @@ function SharedSettings() {
   const [config, setConfig] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [error, setError] = useState(null);
+  useUnsavedWarning(dirty);
 
   useEffect(() => {
     getSettings().then(setConfig).catch((e) => setError(e.message));
   }, []);
 
-  if (error && !config) return <p className="text-red-600 text-sm">Error: {error}</p>;
-  if (!config) return <p className="text-gray-500 text-sm">Loading...</p>;
+  if (error && !config) return <p role="alert" className="text-red-700 text-sm">Couldn&apos;t load the shared settings: {error}</p>;
+  if (!config) return <p role="status" className="text-gray-600 text-sm">Loading…</p>;
   const s = config.settings || {};
 
   const set = (key, value) => {
     setConfig((prev) => ({ ...prev, settings: { ...prev.settings, [key]: value } }));
     setSaved(false);
+    setDirty(true);
   };
 
   const save = async () => {
@@ -152,6 +181,7 @@ function SharedSettings() {
     try {
       setConfig(await updateSettings(config));
       setSaved(true);
+      setDirty(false);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -160,10 +190,10 @@ function SharedSettings() {
   };
 
   return (
-    <section className="space-y-4">
+    <section id="library" className="space-y-4 scroll-mt-20">
       <div>
-        <h2 className="text-lg font-semibold text-gray-800">Shared settings</h2>
-        <p className="text-xs text-gray-500">
+        <h2 className="text-lg font-semibold text-gray-900">Library-wide settings</h2>
+        <p className="text-sm text-gray-600 max-w-prose">
           Admins only. These apply to everyone: each episode is transcribed and summarized
           once, whoever follows it. LLM and episode limits here are also the defaults for
           users who haven&apos;t set their own.
@@ -262,8 +292,8 @@ function SharedSettings() {
         </select>
       </Field>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <SaveButton saving={saving} saved={saved} onClick={save} label="Save shared settings" />
+      {error && <p className="text-sm text-red-700">{error}</p>}
+      <SaveButton saving={saving} saved={saved} dirty={dirty} onClick={save} label="Save library-wide settings" />
     </section>
   );
 }
@@ -289,15 +319,15 @@ function DeletedEpisodes() {
   };
 
   return (
-    <details className="text-sm">
-      <summary className="cursor-pointer text-gray-700 font-medium">
+    <details id="deleted" className="text-sm scroll-mt-20">
+      <summary className="cursor-pointer text-gray-900 font-medium">
         Deleted episodes{episodes ? ` (${episodes.length})` : ''}
       </summary>
       <p className="text-xs text-gray-500 mt-2">
         Episodes you deleted are not fetched again. Allowing one lets a later fetch bring it
         back; it is downloaded and processed from scratch.
       </p>
-      {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
+      {error && <p className="text-sm text-red-700 mt-2">{error}</p>}
       {episodes && episodes.length === 0 && <p className="text-gray-500 mt-2">None.</p>}
       <ul className="mt-2 space-y-2">
         {(episodes || []).map((e) => (
@@ -353,7 +383,7 @@ function MyPassword() {
       <Field label="New password again" htmlFor="pw-confirm">
         <input id="pw-confirm" type="password" autoComplete="new-password" value={form.confirm} onChange={set('confirm')} className={inputClass} />
       </Field>
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
+      {state.error && <p className="text-sm text-red-700">{state.error}</p>}
       <SaveButton saving={state.saving} saved={state.saved} onClick={save} label="Change password" />
     </section>
   );
@@ -377,9 +407,8 @@ function DangerZone() {
   };
 
   return (
-    <section className="border border-red-300 rounded-lg p-4 space-y-3">
-      <h2 className="text-lg font-semibold text-red-700">Danger Zone</h2>
-      <p className="text-sm font-medium text-gray-800">Delete your account</p>
+    <section id="account" className="border border-red-300 rounded-lg p-4 space-y-3 scroll-mt-20">
+      <h2 className="text-lg font-semibold text-red-800">Delete your account</h2>
       <p className="text-sm text-gray-600">
         This removes your settings, your posts and exports, and any podcasts and episodes
         nobody else has, with their transcripts and summaries. It can&apos;t be undone.
@@ -399,11 +428,23 @@ function DangerZone() {
 
 export default function Settings() {
   const { me, authMode } = useMe();
+  const sections = [
+    ['#you', 'Your settings'],
+    ['#daily-run', 'Daily run'],
+    ['#deleted', 'Deleted episodes'],
+    ...(me.role === 'admin' ? [['#library', 'Library-wide']] : []),
+    ['#account', 'Delete account'],
+  ];
   return (
     <div className="max-w-lg space-y-10">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
-        <Link to="/setup" className="text-sm text-blue-600 underline">Open the setup wizard</Link>
+        <nav aria-label="Settings sections" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {sections.map(([href, label]) => (
+            <a key={href} href={href} className="text-blue-700 hover:underline">{label}</a>
+          ))}
+          <Link to="/setup" className="text-blue-700 hover:underline">Setup wizard</Link>
+        </nav>
       </div>
       <MySettings />
       {authMode === 'local' && <MyPassword />}

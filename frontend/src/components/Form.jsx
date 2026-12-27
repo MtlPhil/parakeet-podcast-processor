@@ -63,7 +63,7 @@ export function Choice({ name, value, current, onChange, title, children }) {
 }
 
 export function Message({ error, notice }) {
-  if (error) return <p className="text-sm text-red-600">{error}</p>;
-  if (notice) return <p className="text-sm text-green-700">{notice}</p>;
+  if (error) return <p role="alert" className="text-sm text-red-700">{error}</p>;
+  if (notice) return <p role="status" className="text-sm text-green-700">{notice}</p>;
   return null;
 }

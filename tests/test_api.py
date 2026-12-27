@@ -190,6 +190,24 @@ class TestPodcasts:
         assert resp.status_code == 200
         assert resp.json()["category"] == "news"
 
+    def test_list_podcasts_latest_episode_and_unprocessed(self):
+        pid = client.post(
+            "/api/podcasts", json={"url": "http://example.com/feed.xml"}
+        ).json()["podcast_id"]
+        db = deps.get_db()
+        old = db.add_episode(
+            pid, "Old", datetime(2026, 1, 1), "http://example.com/1.mp3"
+        )
+        new = db.add_episode(
+            pid, "New", datetime(2026, 2, 1), "http://example.com/2.mp3"
+        )
+        for eid in (old, new):
+            db.link_episode("tester", eid)
+        db.update_episode_status(new, "processed")
+        (body,) = client.get("/api/podcasts").json()
+        assert body["latest_episode_at"].startswith("2026-02-01")
+        assert body["unprocessed_count"] == 1
+
     def test_update_podcast_not_found(self):
         resp = client.patch("/api/podcasts/999", json={"title": "X"})
         assert resp.status_code == 404
@@ -1009,6 +1027,17 @@ class TestTranscriptsAndSummaries:
         assert data["full_summary"] == "Great ep."
         assert "AI" in data["key_topics"]
 
+    def test_list_summaries_limit_keeps_the_newest(self):
+        db = deps.get_db()
+        pid = db.add_podcast("Pod", "http://example.com/rss")
+        for n in range(3):
+            eid = db.add_episode(pid, f"Ep {n}", None, f"http://example.com/{n}.mp3")
+            db.add_summary(eid, [], [], [], [], f"Summary {n}")
+        assert len(client.get("/api/summaries").json()) == 3
+        (newest,) = client.get("/api/summaries", params={"limit": 1}).json()
+        assert newest["full_summary"] == "Summary 2"
+        assert client.get("/api/summaries", params={"limit": 0}).status_code == 422
+
 
 # ------------------------------------------------------------------
 # Blogs
@@ -1150,6 +1179,22 @@ class TestDailyRun:
 
         db.set_state(daily_run.run_key("finished_id", USER), "run-1")
         assert client.get("/api/daily-run").json()["state"] == "finished"
+
+    def test_lists_the_episodes_the_run_processed(self):
+        from p3.api.tasks import daily_run
+
+        db = deps.get_db()
+        pid = db.add_podcast("Pod", "http://example.com/rss")
+        eid = db.add_episode(pid, "Ep", None, "http://example.com/e.mp3")
+        db.set_state(daily_run.run_key("id", USER), "run-1")
+        for status in ("completed", "failed"):
+            job = db.create_job(
+                "full_pipeline", episode_id=eid, podcast_id=pid, run_id="run-1"
+            )
+            db.update_job(job, status=status)
+
+        data = client.get("/api/daily-run").json()
+        assert data["episodes"] == [{"id": eid, "title": "Ep", "podcast_title": "Pod"}]
 
 
 class TestBlogs:

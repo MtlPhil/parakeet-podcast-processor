@@ -296,9 +296,16 @@ class Digests(Library):
             self._decode_summary(row)
         return rows
 
-    def get_all_summaries(self, username: Optional[str] = None) -> List[Dict[str, Any]]:
-        """Get all summaries (only a user's, if given)."""
+    def get_all_summaries(
+        self, username: Optional[str] = None, limit: Optional[int] = None
+    ) -> List[Dict[str, Any]]:
+        """Get all summaries, newest first (only a user's, if given; only
+        the ``limit`` most recent, if given)."""
         join, params = self._user_episode_join(username)
+        limit_sql = ""
+        if limit is not None:
+            limit_sql = "LIMIT ?"
+            params = params + [limit]
         cursor = self.conn.execute(
             f"""
             SELECT s.*, e.title as episode_title, p.title as podcast_title,
@@ -308,6 +315,7 @@ class Digests(Library):
             JOIN podcasts p ON e.podcast_id = p.id
             {join}
             ORDER BY s.created_at DESC
+            {limit_sql}
         """,
             params,
         )

@@ -11,6 +11,7 @@ import Settings from './pages/Settings';
 import Search from './pages/Search';
 import Ask from './pages/Ask';
 import Admin from './pages/Admin';
+import Jobs from './pages/Jobs';
 import Setup from './pages/Setup';
 import { CreateAdmin, Login } from './pages/SignIn';
 import { getAuthStatus, getMe, getSetupProgress } from './api/client';
@@ -85,10 +86,10 @@ export default function App() {
       </p>
     );
   }
-  if (!status) return <p className="p-6 text-gray-500">Loading...</p>;
+  if (!status) return <p className="p-6 text-gray-600" role="status">Loading…</p>;
   if (status.mode === 'local' && status.setup_needed) return <CreateAdmin onCreated={start} />;
   if (status.mode === 'local' && !status.signed_in) return <Login onSignedIn={start} />;
-  if (!me) return <p className="p-6 text-gray-500">Loading...</p>;
+  if (!me) return <p className="p-6 text-gray-600" role="status">Loading…</p>;
 
   return (
     <MeContext.Provider value={{ me, reload, authMode: status.mode, onAccountDeleted: () => setAccountDeleted(true) }}>
@@ -101,6 +102,8 @@ export default function App() {
           <Route path="/podcasts/:id" element={<PodcastDetail />} />
           <Route path="/episodes/:id" element={<EpisodeDetail />} />
           <Route path="/blogs" element={<BlogPosts />} />
+          <Route path="/blogs/:kind/:name" element={<BlogPosts />} />
+          <Route path="/jobs" element={<Jobs />} />
           <Route path="/search" element={<Search />} />
           <Route path="/ask" element={<Ask />} />
           <Route path="/settings" element={<Settings />} />

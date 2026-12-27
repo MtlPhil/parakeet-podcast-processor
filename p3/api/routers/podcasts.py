@@ -49,7 +49,10 @@ def list_podcasts(username: str = Depends(current_username)):
     podcasts = db.get_all_podcasts(username)
     is_owner = username == db.get_owner()
     for p in podcasts:
-        p["episode_count"] = len(db.get_episodes_by_podcast(p["id"], username))
+        episodes = db.get_episodes_by_podcast(p["id"], username)  # newest first
+        p["episode_count"] = len(episodes)
+        p["latest_episode_at"] = episodes[0]["date"] if episodes else None
+        p["unprocessed_count"] = sum(e["status"] != "processed" for e in episodes)
         # Added to the user's library when they followed it. The owner took
         # over every podcast already in P3 when users were introduced; for
         # those, the day the podcast was added counts.

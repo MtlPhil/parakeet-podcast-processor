@@ -1,17 +1,18 @@
 import StatusBadge from './StatusBadge';
+import { jobLabel } from '../jobLabels';
 
 export default function JobProgress({ job }) {
   if (!job) return null;
   const pct = Math.round((job.progress || 0) * 100);
 
   return (
-    <div className="border rounded-lg p-4 bg-white">
+    <div role="status" className="border rounded-lg p-4 bg-white">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-sm font-medium text-gray-700">{job.job_type}</span>
+        <span className="text-sm font-medium text-gray-700">{jobLabel(job.job_type)}</span>
         <StatusBadge status={job.status} />
       </div>
       {job.message && (
-        <p className="text-sm text-gray-500 mb-2">{job.message}</p>
+        <p className="text-sm text-gray-600 mb-2">{job.message}</p>
       )}
       {job.status === 'running' && (
         <div className="w-full bg-gray-200 rounded-full h-2">

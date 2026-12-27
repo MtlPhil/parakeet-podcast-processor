@@ -39,7 +39,7 @@ export default function EpisodePicker({ episodes, selected, onChange, emptyText 
           <label
             key={ep.guid}
             className={`flex items-start gap-3 px-3 py-2 text-sm ${
-              ep.in_library ? 'bg-gray-50 text-gray-400 cursor-not-allowed' : 'hover:bg-gray-50 cursor-pointer'
+              ep.in_library ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : 'hover:bg-gray-50 cursor-pointer'
             }`}
           >
             <input
